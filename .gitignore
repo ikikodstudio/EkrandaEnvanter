@@ -5,6 +5,8 @@ build/
 out/
 classes/
 versions/*/build/
+versions/*/logs/
+versions/*/run/
 dist/
 
 # Geliştirme istemcisinin çalışma klasörü (dünyalar, ayarlar, günlükler)

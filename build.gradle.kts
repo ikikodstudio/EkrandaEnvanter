@@ -65,6 +65,10 @@ tasks {
 
     test {
         useJUnitPlatform()
+        // Testlerin yazdığı günlükler kaynak ağacına değil build/ altına gitsin
+        val testRunDir = layout.buildDirectory.dir("test-run")
+        workingDir = testRunDir.get().asFile
+        doFirst { testRunDir.get().asFile.mkdirs() }
     }
 
     // Lisansı jar'ın içine koy
