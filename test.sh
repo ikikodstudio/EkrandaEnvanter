@@ -42,6 +42,15 @@ case "$kip" in
         sabit_metin_denetimi
         echo "==> JUnit testleri ve derleme ($dugum)"
         ./gradlew ":$dugum:test" ":$dugum:build"
+        echo "==> Test özeti"
+        python3 -I - versions/"$dugum"/build/test-results/test <<'PY'
+import glob, sys, xml.etree.ElementTree as ET
+t = f = 0
+for p in glob.glob(sys.argv[1] + "/*.xml"):
+    r = ET.parse(p).getroot()
+    t += int(r.get("tests")); f += int(r.get("failures")) + int(r.get("errors"))
+print(f"   {t} test, {f} hata")
+PY
         echo
         echo "TÜM DENETİMLER GEÇTİ"
         ;;

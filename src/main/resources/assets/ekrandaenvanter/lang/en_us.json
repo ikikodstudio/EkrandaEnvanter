@@ -1,3 +1,6 @@
 {
-  "modmenu.descriptionTranslation.ekrandaenvanter": "Shows your inventory, armor durability, potion effects and arrow count on screen."
+  "modmenu.descriptionTranslation.ekrandaenvanter": "Shows your inventory, armor durability, potion effects and arrow count on screen.",
+  "key.category.ekrandaenvanter.main": "Ekranda Envanter",
+  "key.ekrandaenvanter.toggle_inventory": "Toggle inventory panel",
+  "key.ekrandaenvanter.open_settings": "Open settings"
 }

@@ -151,6 +151,7 @@ EkrandaEnvanter/
    │  ├─ core/      # Minecraft'tan BAĞIMSIZ saf mantık: yerleşim/çapa, eşik, süre biçimi, ayar modeli
    │  ├─ config/    # JSON ayar dosyası okuma/yazma (Gson)
    │  ├─ hud/       # paneller: Inventory, Durability, Effects, Arrows (+ ortak HudPanel arayüzü)
+   │  ├─ input/     # tuşların ne yaptığı (kayıt fabric/ içinde, KeyMapping oluşturma compat/ içinde)
    │  ├─ screen/    # ayar ekranı + yerleşim düzenleyici (sürükle-bırak)
    │  ├─ compat/    # SÜRÜM FARKLARININ TEK YERİ (çizim, HUD kaydı, tuşlar, efekt ikonu, ekran olayları)
    │  └─ fabric/    # yükleyiciye özel giriş noktası (ClientModInitializer) ve Fabric API çağrıları
@@ -175,7 +176,8 @@ EkrandaEnvanter/
 ## 5. v0.1 özellikleri ve tasarım
 
 Dört panel var. Her biri açılıp kapatılabilir ve sürükle-bırakla taşınabilir.
-Konumlar ekranın en yakın köşesine göre (çapa + uzaklık) saklanır; böylece pencere boyutu ve GUI ölçeği değişince paneller ekran dışına kaymaz.
+Konumlar 3×3 ızgaradaki en yakın çapa noktasına (köşeler, kenar ortaları, merkez) göre uzaklık olarak saklanır.
+Böylece pencere boyutu ve GUI ölçeği değişince paneller ekran dışına kaymaz.
 
 | Panel | İçerik |
 |---|---|
@@ -185,9 +187,10 @@ Konumlar ekranın en yakın köşesine göre (çapa + uzaklık) saklanır; böyl
 | **Ok sayacı** | Yalnızca elde yay veya arbalet varken görünür. Silahın kullanabildiği tüm mermiler sayılır: envanter ve yan el, renkli/spektral oklar, arbaletteki havai fişek. Yaratıcı modda `∞` gösterir. |
 
 **Tuşlar** (vanilya "Kontroller" menüsünde, "Ekranda Envanter" kategorisinde, değiştirilebilir):
-- Envanter panelini aç/kapat: varsayılan **I**
-- Ayar ekranını aç: varsayılan **O**
-  (26.2'nin varsayılan tuşlarıyla çakışma geliştirme istemcisinde kontrol edilecek.)
+- Envanter panelini aç/kapat: varsayılan **J**
+- Ayar ekranını aç: varsayılan **K**
+  (İlk öneri I/O idi. 26.2'de O = Arkadaşlar, I = F3+I hata ayıklama kısayolu olduğu için
+  ikisi de boş olan J/K seçildi. Kontrol, geliştirme istemcisinin `options.txt` dosyasıyla yapıldı.)
 
 **Ayar ekranı** (Mod Menu gerekmez; tuşla açılır). Ayarlar az ve varsayılanları iyi:
 1. Envanter paneli: açık/kapalı (varsayılan açık; tuş da bunu değiştirir ve durum kaydedilir)
@@ -242,7 +245,7 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 
 **v0.1 (26.2)**
 1. ✅ İskelet: Stonecutter + Loom + `26.2-fabric`. Boş mod derlenir, geliştirme istemcisi açılır, mod yüklenir.
-2. Ayar modeli + JSON, tuşlar, dil dosyaları, `compat/` çizim arayüzü.
+2. ✅ Ayar modeli + JSON, tuşlar, dil dosyaları, `compat/` çizim arayüzü.
 3. Envanter paneli.
 4. Dayanıklılık paneli + yanıp sönme.
 5. İksir etkileri paneli.
@@ -279,7 +282,7 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 ## 8. Varsayımlar (itiraz edersen değiştiririm)
 
 - Java paket adı: `com.ikikodstudio.ekrandaenvanter`.
-- Varsayılan tuşlar I ve O.
+- Varsayılan tuşlar J ve K (I/O 26.2'de dolu, bkz. §5).
 - Kod tanımlayıcıları İngilizce, yorumlar ve commit mesajları Türkçe.
 - Fabric API zorunlu bağımlılık (Fabric modlarında yaygın; mods klasöründe bulunmalı).
 - Vanilya efekt göstergesi (sağ üst) varsayılan olarak görünür; ayarlardan gizlenebilir (§5, ayar 7).
