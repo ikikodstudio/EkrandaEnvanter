@@ -1,0 +1,16 @@
+# Tüm düğümlerin sürüm bilgileri tek yerde. Değer kaynakları ve gerekçeler: PLAN.md §2.1 / §2.3
+mod.id = "ekrandaenvanter"
+mod.name = "Ekranda Envanter"
+mod.group = "com.ikikodstudio"
+mod.version = "0.1.0"
+
+# Geliştirmede kullanılan loader; fabric.mod.json'daki alt sınır düğüme özel (deps.fabric_loader_min)
+deps.fabric_loader = "0.20.1"
+loomx.loom_version = "1.19.7"
+
+["26.2-fabric"]
+# fabric.mod.json "minecraft" aralığı
+mod.mc_compat = "~26.2"
+deps.fabric_api = "0.161.1+26.2"
+# Bu Fabric API'nin kendi istediği en düşük loader
+deps.fabric_loader_min = "0.18.4"

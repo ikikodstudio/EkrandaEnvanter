@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "Envanterini, zırh dayanıklılığını, iksir etkilerini ve ok sayını ekranda gösterir.",
+  "authors": ["ikikodstudio"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.ikikodstudio.ekrandaenvanter.fabric.EkrandaEnvanterFabric"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": "*"
+  }
+}

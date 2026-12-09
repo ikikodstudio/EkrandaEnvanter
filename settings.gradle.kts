@@ -1,0 +1,27 @@
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+        maven("https://maven.fabricmc.net/") { name = "Fabric" }
+        maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
+    }
+}
+
+plugins {
+    // Çoklu sürüm: tek kaynak ağacından her Minecraft grubu için ayrı jar
+    id("dev.kikugie.stonecutter") version "0.10.1"
+    // 1.21.x için remaplı Loom'u, 26.1+ için remapsız Loom'u kendisi seçer
+    id("dev.kikugie.loom-back-compat") version "0.4.3"
+    // Eksik JDK'yı (ör. v0.2'de Java 21) ~/.gradle/jdks içine indirir; yönetici izni gerekmez
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+stonecutter {
+    create(rootProject) {
+        // Düğüm adı = "<mc>-<yükleyici>". v0.2'de diğer gruplar buraya eklenecek (PLAN.md §2.1).
+        version("26.2-fabric", "26.2")
+        vcsVersion = "26.2-fabric"
+    }
+}
+
+rootProject.name = "EkrandaEnvanter"

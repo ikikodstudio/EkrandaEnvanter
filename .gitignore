@@ -1,0 +1,33 @@
+# Gradle / derleme
+.gradle/
+.kotlin/
+build/
+out/
+classes/
+versions/*/build/
+dist/
+
+# Geliştirme istemcisinin çalışma klasörü (dünyalar, ayarlar, günlükler)
+run/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+bin/
+.classpath
+.project
+*.launch
+
+# macOS / Java
+.DS_Store
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# Claude Code yerel ayarları
+.claude/settings.local.json

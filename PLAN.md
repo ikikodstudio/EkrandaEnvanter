@@ -1,0 +1,281 @@
+# Ekranda Envanter — Plan
+
+İstemci tarafı Fabric HUD modu. Mod kimliği: `ekrandaenvanter` (değişmez).
+Depo: `ikikodstudio/EkrandaEnvanter` (gizli), MIT lisans.
+Bilgiler 2026-12-09 tarihinde resmi kaynaklardan alındı (kaynaklar en altta).
+
+---
+
+## 1. Temiz oda (clean-room) kuralı
+
+Inventory HUD+ yalnızca **fikir** olarak örnek alınır. Kodu, dokuları, adı, menü/ayar yazıları,
+ikon ve ekran görüntüleri incelenmez, kopyalanmaz, taklit edilmez. Tüm kod, metin ve ikon sıfırdan yazılır.
+Paneller düz renkli dikdörtgenlerle ve oyunun kendi eşya/efekt çizicileriyle çizilir.
+Depoya oyun dokusu konmaz; yalnızca kendi çizdiğimiz mod ikonu (`icon.png`) bulunur.
+
+---
+
+## 2. Sürüm hedefleri
+
+| Sürüm | Hedef |
+|---|---|
+| **v0.1** | Yalnızca **26.2** (`"minecraft": "~26.2"`). Bu jar 26.2.x dışında yüklenmez. |
+| **v0.2** | 1.21 → o günkü en yeni kararlı sürüm (bugün: **26.4**). Aşağıdaki 11 grup. |
+| sonra | NeoForge (isteğe bağlı). Yapı buna engel olmayacak şekilde kuruluyor (bkz. §4). |
+
+### 2.1 Sürüm grupları (v0.2)
+
+Her grup = bir Stonecutter düğümü = bir jar. Her jar, grubun **en düşük** sürümüne karşı derlenir
+ve grubun **en yüksek** sürümünde de denenir. "Loader (min)" değeri o Fabric API'nin kendi
+`depends` alanından alınmıştır; geliştirmede hep en yeni kararlı loader **0.20.1** kullanılır.
+
+| # | Grup (fabric.mod.json) | Java | Fabric Loader (min) | Fabric API (derleme) | Loom eklentisi |
+|---|---|---|---|---|---|
+| 1 | `>=1.21 <=1.21.1` | 21 | 0.15.11 | 0.116.19+1.21.1 | `fabric-loom-remap` |
+| 2 | `>=1.21.2 <=1.21.3` | 21 | 0.16.8 | 0.114.1+1.21.3 | `fabric-loom-remap` |
+| 3 | `1.21.4` | 21 | 0.16.9 | 0.119.4+1.21.4 | `fabric-loom-remap` |
+| 4 | `1.21.5` | 21 | 0.16.10 | 0.128.2+1.21.5 | `fabric-loom-remap` |
+| 5 | `>=1.21.6 <=1.21.8` | 21 | 0.16.13 | 0.128.2+1.21.6 | `fabric-loom-remap` |
+| 6 | `>=1.21.9 <=1.21.10` | 21 | 0.17.0 | 0.134.1+1.21.9 | `fabric-loom-remap` |
+| 7 | `1.21.11` | 21 | 0.17.3 | 0.141.7+1.21.11 | `fabric-loom-remap` |
+| 8 | `~26.1` (26.1–26.1.2) | **25** | 0.18.4 | 0.155.4+26.1.2 | `fabric-loom` (remapsız) |
+| 9 | `~26.2` ← **v0.1** | 25 | 0.18.4 | 0.161.1+26.2 | `fabric-loom` |
+| 10 | `~26.3` | 25 | 0.19.3 | 0.169.0+26.3 | `fabric-loom` |
+| 11 | `~26.4` | 25 | 0.20.0 | 0.169.3+26.4 | `fabric-loom` |
+
+Notlar:
+- 3 ve 4 (1.21.4–1.21.5) muhtemelen tek jar olabilir (`GuiGraphics` aynı), ama doğrulanmadı.
+  v0.2'de denenir; çalışırsa birleştirilir (10 jar).
+- 1.21.x arasında protokol değişse de mod yalnızca istemci tarafında çizim yaptığı için bu gruplama sorun çıkarmaz.
+- Oyuncunun mods klasöründe **Fabric API** de bulunmalı (bağımlılık).
+
+### 2.2 Gruplar arasındaki önemli farklar
+
+**HUD'a çizim kaydı**
+- 1–2 (1.21–1.21.3): `HudRenderCallback(GuiGraphics, DeltaTracker)`.
+- 3–4 (1.21.4–1.21.5): `HudLayerRegistrationCallback` (katmanlı; eski callback "deprecated").
+- 5–7 (1.21.6–1.21.11): `HudElementRegistry` + `HudElement.render(...)`. Fabric'in eski katman API'si kaldırıldı.
+- 8–10 (26.1–26.3): `HudElement.extractRenderState(GuiGraphicsExtractor, DeltaTracker)`.
+  `GuiGraphics` sınıfının adı `GuiGraphicsExtractor` oldu ve `HudRenderCallback` tamamen kaldırıldı.
+- 11 (26.4): `extractRenderState(GuiGraphicsExtractor)` ve ayrı bir `update(DeltaTracker)`.
+  Ekran (Screen) metotlarına artık mouseX/mouseY/delta parametresi gelmiyor.
+
+**Çizim (GuiGraphics)**
+- 1.21.2: doku çizimleri ilk argüman olarak `RenderType` fonksiyonu alır.
+- 1.21.6: GUI "render state" yeniden yazımı. `pose()` artık `Matrix3x2fStack` (2B) döndürür,
+  önceden `PoseStack` dönüyordu. Ölçekleme ve öteleme kodu bu yüzden ikiye ayrılır.
+  `drawString` artık değer döndürmüyor.
+- 1.21.9: çerçeve çizimi yeniden adlandırıldı (Yarn adıyla `drawBorder` → `drawStrokedRectangle`).
+- 1.21.11: `GuiGraphics` kurucusu ve dokulu çizimlerin parametreleri değişti (`GpuSampler`).
+- 26.2: deneysel Vulkan arka ucu geldi; doğrudan OpenGL çağrısı **yasak** (zaten kullanmayacağız).
+  GUI/HUD yöntemlerinin bir kısmı ayrı `Gui`/`Hud` sınıflarına taşındı (ör. `Minecraft.getInstance().gui.setScreen()`).
+
+**Tuş girişi**
+- 1.21–1.21.8: `KeyMapping(ad, tuş, "kategori metni")`; ekranlarda `keyPressed(int,int,int)` ve `mouseClicked(double,double,int)`.
+- 1.21.9+: `KeyMapping.Category` nesnesi var. Ekran olayları `KeyEvent`, `MouseButtonEvent` ve `CharacterEvent` kayıtlarıyla gelir.
+- 26.1+: Fabric'teki `KeyBindingHelper` sınıfının adı `KeyMappingHelper` oldu (`fabric-key-mapping-api-v1`).
+- 26.3+: GLFW yerine SDL kullanılıyor; tuş kodlarının bir kısmı değişti. Kodda sabit GLFW numarası **kullanılmaz**, yalnızca `InputConstants` kullanılır.
+
+**Eşleme (obfuscation)**
+- 1.21–1.21.11: oyun karartılmış (obfuscated). Loom çalışma zamanında intermediary adları kullanır.
+  Biz **Mojang resmi eşlemelerini** (`officialMojangMappings`) kullanırız, böylece kaynak kodda her sürümde aynı adlar görünür.
+- 26.1+: Mojang karartmayı kaldırdı. Intermediary ve Yarn bitti; remapsız Loom (`net.fabricmc.fabric-loom`) kullanılıyor.
+  Mojang adları burada doğrudan çalışma zamanı adları.
+- Ad farkı: 1.21.11'den itibaren Mojang adlarında `ResourceLocation` → `Identifier` oldu. Stonecutter dize değiştirmesiyle çözülür.
+- 1.21.x için derlenmiş bir jar 26.x'te **çalışmaz**; her grup ayrı derlenir.
+
+### 2.3 Araçlar ve sürümleri
+
+| Araç | Sürüm | Not |
+|---|---|---|
+| JDK (Gradle'ı çalıştıran) | **Temurin 25** | Loom 1.19 ve Stonecutter 0.10 Java 25 istiyor. Sistemdeki Java 17 yetmez. |
+| JDK 21 | v0.2'de, 1.21.x için | Gradle toolchain (foojay) `~/.gradle/jdks` içine kendisi indirir, yönetici izni gerekmez. |
+| Gradle (wrapper) | 9.9.x | Stonecutter en az 9.7, Loom 1.19 en az 9.8 istiyor. |
+| Fabric Loom | 1.19.7 (sabit) | SNAPSHOT değil, tekrar üretilebilirlik için sabit sürüm. |
+| Stonecutter | 0.10.1 | + `dev.kikugie.loom-back-compat` 0.4.3 (remaplı/remapsız Loom'u sürüme göre seçer). |
+| Fabric Loader | 0.20.1 | geliştirmede. |
+| Derleme betiği | Kotlin DSL (`*.gradle.kts`) | Resmi Stonecutter Fabric şablonu temel alınır. |
+
+### 2.4 Disk ve indirme tahmini
+
+| Kalem | İndirme | Disk |
+|---|---|---|
+| Temurin JDK 25 (macOS arm64) | 137 MB | ~0.3 GB |
+| Gradle 9.9 dağıtımı + eklentiler (Loom, Stonecutter, Kotlin) | ~0.4 GB | ~0.6 GB |
+| MC 26.2: istemci+sunucu jar, kütüphaneler | ~0.2 GB | ~0.2 GB |
+| MC 26.2 sesleri ve dokuları (assets, yalnızca runClient için) | ~0.48 GB | ~0.48 GB |
+| Loom önbelleği (birleştirilmiş jar, kaynak kod çözümü) | — | ~0.5 GB |
+| **v0.1 toplam** | **~1.2 GB** | **~2–2.5 GB** |
+| v0.2 ek: JDK 21 + 10 sürüm daha (assets ortak saklanır, toplamı ~1.26 GB) | ~+3 GB | ~+4–6 GB |
+| **v0.2 toplam** | **~4–4.5 GB** | **~6–9 GB** |
+
+Jar ve JDK boyutları ölçüldü; Loom önbelleği tahmini. Diskte 519 GB boş yer var, sorun yok.
+
+---
+
+## 3. Java kurulumu (yönetici şifresi gerekmez, sudo yok)
+
+Temurin 25, kullanıcı klasörüne (`~/Library/Java/JavaVirtualMachines`) kurulur. Komutları Terminal'de sen çalıştıracaksın:
+
+```sh
+mkdir -p ~/Library/Java/JavaVirtualMachines && cd ~/Library/Java/JavaVirtualMachines
+curl -L -o temurin25.tar.gz "https://api.adoptium.net/v3/binary/version/jdk-25.0.5.1%2B2/mac/aarch64/jdk/hotspot/normal/eclipse"
+shasum -a 256 temurin25.tar.gz
+# beklenen: 248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b
+tar -xzf temurin25.tar.gz && rm temurin25.tar.gz
+~/Library/Java/JavaVirtualMachines/jdk-25.0.5.1+2/Contents/Home/bin/java -version
+```
+
+- Sistemdeki Java 17'ye dokunulmaz, varsayılan `java` değişmez.
+- `build.sh` ve `test.sh` Java 25'i kendileri bulur: önce `/usr/libexec/java_home -v 25`, bulamazsa yukarıdaki klasör.
+- JDK 21 (v0.2) için ayrıca bir şey yapman gerekmez; Gradle `~/.gradle/jdks` içine kendisi indirir.
+
+---
+
+## 4. Proje yapısı
+
+```
+EkrandaEnvanter/
+├─ PLAN.md  CLAUDE.md  README.md  LICENSE (MIT)  .gitignore
+├─ build.sh                 # jar üretir → dist/
+├─ test.sh                  # denetimler + birim testleri (+ isteğe bağlı geliştirme istemcisi)
+├─ settings.gradle.kts      # Stonecutter düğüm listesi
+├─ stonecutter.gradle.kts   # aktif sürüm + sürümler arası dize değişimleri
+├─ build.gradle.kts         # tüm düğümler için ortak derleme mantığı
+├─ gradle.properties
+├─ stonecutter.properties.toml  # TÜM düğümlerin sürüm özellikleri tek dosyada (MC aralığı, Fabric API, …)
+├─ versions/<mc>-fabric/    # Stonecutter'ın düğüm başına derleme klasörü (git'e girmez)
+└─ src/
+   ├─ main/java/com/ikikodstudio/ekrandaenvanter/
+   │  ├─ EkrandaEnvanter.java   # MOD_ID ve ortak sabitler
+   │  ├─ core/      # Minecraft'tan BAĞIMSIZ saf mantık: yerleşim/çapa, eşik, süre biçimi, ayar modeli
+   │  ├─ config/    # JSON ayar dosyası okuma/yazma (Gson)
+   │  ├─ hud/       # paneller: Inventory, Durability, Effects, Arrows (+ ortak HudPanel arayüzü)
+   │  ├─ screen/    # ayar ekranı + yerleşim düzenleyici (sürükle-bırak)
+   │  ├─ compat/    # SÜRÜM FARKLARININ TEK YERİ (çizim, HUD kaydı, tuşlar, efekt ikonu, ekran olayları)
+   │  └─ fabric/    # yükleyiciye özel giriş noktası (ClientModInitializer) ve Fabric API çağrıları
+   ├─ main/resources/
+   │  ├─ fabric.mod.json
+   │  └─ assets/ekrandaenvanter/{lang/tr_tr.json, lang/en_us.json, icon.png}
+   └─ test/java/...         # core/ için JUnit testleri
+```
+
+**Çoklu sürüm ilkeleri**
+- Ortak kod tek kaynak ağacında durur. Stonecutter koşulları (`//? if >=1.21.6 {`) **yalnızca `compat/` ve `fabric/`**
+  içinde kullanılır; `core/`, `hud/` ve `screen/` koşulsuz kalır.
+- `compat/` paneller için ince bir çizim arayüzü sunar (`fill`, `text`, `item`, `pushScale/pop`).
+  Panel kodu `GuiGraphics` sürüm farklarını hiç görmez.
+- Düğümler `<mc>-fabric` diye adlandırılır (`26.2-fabric`). NeoForge eklenirse `<mc>-neoforge` düğümleri ve
+  `neoforge/` paketi eklenir; yükleyiciden bağımsız kod olduğu gibi kalır.
+- v0.1'de `settings.gradle.kts` içinde **yalnızca `26.2-fabric`** düğümü bulunur, böylece gereksiz indirme yapılmaz.
+  v0.2'de diğer düğümler tek tek eklenir.
+
+---
+
+## 5. v0.1 özellikleri ve tasarım
+
+Dört panel var. Her biri açılıp kapatılabilir ve sürükle-bırakla taşınabilir.
+Konumlar ekranın en yakın köşesine göre (çapa + uzaklık) saklanır; böylece pencere boyutu ve GUI ölçeği değişince paneller ekran dışına kaymaz.
+
+| Panel | İçerik |
+|---|---|
+| **Envanter** | Ana envanterin 27 yuvası (9×3, kısayol çubuğu hariç); eşya ikonu, adet, oyunun kendi dayanıklılık çubuğu. Tuşla aç/kapat. |
+| **Dayanıklılık** | 4 zırh + ana el + yan el. Dayanıklılığı olan eşyada kalan değer yazar; renk yeşilden sarıya, oradan kırmızıya geçer. Kalan değer eşiğin (varsayılan **%10**) altına düşünce yuva kırmızı yanıp söner. Boş yuva çizilmez. |
+| **İksir etkileri** | Efekt ikonu, ad + seviye (oyunun kendi çevirisiyle), kalan süre `dd:ss`; sonsuz etkide `∞`. |
+| **Ok sayacı** | Yalnızca elde yay veya arbalet varken görünür. Silahın kullanabildiği tüm mermiler sayılır: envanter ve yan el, renkli/spektral oklar, arbaletteki havai fişek. Yaratıcı modda `∞` gösterir. |
+
+**Tuşlar** (vanilya "Kontroller" menüsünde, "Ekranda Envanter" kategorisinde, değiştirilebilir):
+- Envanter panelini aç/kapat: varsayılan **I**
+- Ayar ekranını aç: varsayılan **O**
+  (26.2'nin varsayılan tuşlarıyla çakışma geliştirme istemcisinde kontrol edilecek.)
+
+**Ayar ekranı** (Mod Menu gerekmez; tuşla açılır). Ayarlar az ve varsayılanları iyi:
+1. Envanter paneli: açık/kapalı (varsayılan açık; tuş da bunu değiştirir ve durum kaydedilir)
+2. Dayanıklılık paneli: açık/kapalı (açık)
+3. İksir paneli: açık/kapalı (açık)
+4. Ok sayacı: açık/kapalı (açık)
+5. Dayanıklılık uyarı eşiği: %1–%50 (10)
+6. HUD ölçeği: 0.5–2.0 (1.0)
+7. Oyunun kendi efekt simgelerini gizle (sağ üstteki vanilya göstergesi): açık/kapalı (varsayılan **kapalı**)
+8. Düğmeler: "Panelleri taşı" (yerleşim düzenleyiciyi açar), "Varsayılana dön", "Bitti"
+
+**Yerleşim düzenleyici:** tüm paneller örnek içerikle çerçeveli gösterilir. Fareyle sürüklenir ve ekran içine sıkıştırılır.
+Esc ya da "Bitti" ile kaydedilir.
+
+**Diğer davranışlar**
+- F1 (arayüz gizli) açıkken paneller çizilmez.
+- Ayarlar yalnızca o Minecraft örneğinin `config/ekrandaenvanter.json` dosyasına yazılır.
+- Mod yalnızca istemcide çalışır (`"environment": "client"`); sunucuya bir şey göndermez.
+
+**Dil:** oyuncunun gördüğü her yazı (tuş adları, ayar etiketleri, ipuçları, `∞` dahil biçimler)
+`tr_tr.json` dosyasından gelir; yedek dil `en_us.json`. Kodda oyuncuya görünen sabit metin bulunmaz.
+`test.sh` iki dil dosyasının anahtarlarının birebir aynı olduğunu ve kodda sabit `Component.literal("…")` metni olmadığını denetler.
+
+---
+
+## 6. Test ve derleme
+
+**Gerçek Minecraft klasörüne (`~/Library/Application Support/minecraft`) asla dokunulmaz.**
+Testler yalnızca projenin geliştirme istemcisinde yapılır. Bu istemcinin çalışma klasörü projenin içindeki `run/`
+dizinidir (git'e girmez). Oyun dosyaları Gradle önbelleğine (`~/.gradle`) iner.
+
+- `./build.sh`: Java 25'i bulur, `26.2-fabric` jar'ını derler ve `dist/ekrandaenvanter-<sürüm>+mc26.2.jar` olarak kopyalar.
+  v0.2'de `./build.sh all` tüm grupları derler. Jar'ı mods klasörüne **sen** koyarsın.
+- `./test.sh`: dil anahtarı ve sabit metin denetimleri, `core/` JUnit testleri, derleme.
+- `./test.sh client`: geliştirme istemcisini açar (`gradlew runClient`). İlk açılışta `run/options.txt` içine `lang:tr_tr` yazılır.
+  Dünya `run/saves/` altında, oyuncu adı geliştirme varsayılanıdır (çevrimdışı).
+- (Deneme) `./test.sh gametest`: Fabric istemci oyun testi. Otomatik bir dünya açar, panelleri çizer ve ekran görüntüsü alır.
+  Böylece görsel doğrulamayı ben de yapabilirim. 26.2'de sorunsuz çalışırsa kalır.
+
+**v0.1 elle kontrol listesi:** paneller doğru çiziliyor; tuşlar çalışıyor; sürükle-bırak ve kayıt çalışıyor;
+eşik altında yanıp sönüyor; yay/arbalet ok sayısı doğru; etki süreleri geri sayıyor; Türkçe ve İngilizce metinler tam;
+pencere boyutu ve GUI ölçeği değişince paneller ekranda kalıyor.
+
+---
+
+## 7. İş adımları
+
+**Hazırlık (onaydan sonra)**
+0. Sen JDK 25'i kurarsın (§3). Ben `git init`, `.gitignore`, `LICENSE` dosyalarını hazırlar,
+   `gh repo create ikikodstudio/EkrandaEnvanter --private` ile depoyu açar ve ilk gönderimi yaparım.
+
+**v0.1 (26.2)**
+1. İskelet: Stonecutter + Loom + `26.2-fabric`. Boş mod derlenir, geliştirme istemcisi açılır, mod yüklenir.
+2. Ayar modeli + JSON, tuşlar, dil dosyaları, `compat/` çizim arayüzü.
+3. Envanter paneli.
+4. Dayanıklılık paneli + yanıp sönme.
+5. İksir etkileri paneli.
+6. Ok sayacı.
+7. Ayar ekranı + yerleşim düzenleyici.
+8. İkon, README (TR + EN), kontrol listesi, `v0.1.0` etiketi, jar `dist/` klasöründe.
+
+**v0.2 (1.21 → en yeni)**
+9. En yeni sürümden geriye doğru düğüm ekle: 26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21.
+   Her grupta: derle, eksik `compat/` dallarını yaz, `runClient` ile kısa duman testi yap.
+10. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
+
+---
+
+## 8. Varsayımlar (itiraz edersen değiştiririm)
+
+- Java paket adı: `com.ikikodstudio.ekrandaenvanter`.
+- Varsayılan tuşlar I ve O.
+- Kod tanımlayıcıları İngilizce, yorumlar ve commit mesajları Türkçe.
+- Fabric API zorunlu bağımlılık (Fabric modlarında yaygın; mods klasöründe bulunmalı).
+- Vanilya efekt göstergesi (sağ üst) varsayılan olarak görünür; ayarlardan gizlenebilir (§5, ayar 7).
+
+---
+
+## Kaynaklar
+
+- Mojang sürüm listesi ve her sürümün `javaVersion` alanı: https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
+- Yeni sürüm numaralandırması: https://www.minecraft.net/en-us/article/minecraft-new-version-numbering-system
+- Karartmanın kaldırılması: https://www.minecraft.net/en-us/article/removing-obfuscation-in-java-edition
+- Fabric: https://fabricmc.net/develop/ , https://meta.fabricmc.net/v2/versions/loader ,
+  https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml
+- Fabric blog (sürüm notları): https://fabricmc.net/2025/10/31/obfuscation.html , https://fabricmc.net/2025/12/05/12111.html ,
+  https://fabricmc.net/2026/03/14/261.html , https://fabricmc.net/2026/06/15/262.html , https://fabricmc.net/2026/09/15/263.html ,
+  https://fabricmc.net/2026/12/08/264.html (ve 1.21 / 1.21.2 / 1.21.4 / 1.21.5 / 1.21.6 / 1.21.9 yazıları)
+- Stonecutter: https://stonecutter.kikugie.dev/ , https://stonecutter.kikugie.dev/wiki/v2/guides/tips/loom-back-compat ,
+  https://github.com/stonecutter-versioning/stonecutter-template-fabric
+- Temurin: https://api.adoptium.net/
