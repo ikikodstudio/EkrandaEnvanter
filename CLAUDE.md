@@ -19,8 +19,13 @@
    `en_us.json` yedek). `Component.translatable(...)` kullan; oyuncuya görünen `Component.literal("…")` yasak.
    Yeni anahtar eklerken iki dosyaya birden ekle.
 5. Bitmiş jar `dist/` klasöründe kalır; mods klasörüne kullanıcı kendisi koyar.
-6. Commit/push yalnızca kullanıcı isteyince. Commit mesajları Türkçe.
+6. **Commit + push:** bir adım bitip `./test.sh` geçince sormadan commit + push yapılabilir. Commit mesajları Türkçe.
+   **Yine onay gerekenler:** release/etiket yayımlama, jar'ı herhangi bir yerde paylaşma ve gerçek Minecraft klasörüne
+   dokunan her şey.
 7. Kod değişikliğinden önce kullanıcı onayı gereken aşamalar PLAN.md §7'dedir; plan dışı büyük değişikliği önce sor.
+8. **Ekran görüntüsü:** panelleri görmek için ekran görüntüsü gerekecekse o adıma gelmeden önce kullanıcıya haber ver
+   (VS Code'a Ekran Kaydı/Erişilebilirlik izni vermesi ve ekranı açık tutması gerekebilir).
+9. **Modrinth:** yüklemeyi kullanıcı elle yapar. Modrinth hesabına, şifresine ya da API anahtarına erişmeye çalışma.
 
 ## Çoklu sürüm (Stonecutter)
 - Düğümler `<mc>-fabric` adlı (`26.2-fabric`); tüm sürüm özellikleri tek dosyada: `stonecutter.properties.toml`.

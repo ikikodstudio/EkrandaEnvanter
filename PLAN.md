@@ -236,23 +236,43 @@ pencere boyutu ve GUI ölçeği değişince paneller ekranda kalıyor.
 ## 7. İş adımları
 
 **Hazırlık (onaydan sonra)**
-0. Sen JDK 25'i kurarsın (§3). Ben `git init`, `.gitignore`, `LICENSE` dosyalarını hazırlar,
-   `gh repo create ikikodstudio/EkrandaEnvanter --private` ile depoyu açar ve ilk gönderimi yaparım.
+0. ✅ JDK 25 kuruldu; git + gizli GitHub deposu açıldı.
+
+Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve jar paylaşımı onayla yapılır.
 
 **v0.1 (26.2)**
-1. İskelet: Stonecutter + Loom + `26.2-fabric`. Boş mod derlenir, geliştirme istemcisi açılır, mod yüklenir.
+1. ✅ İskelet: Stonecutter + Loom + `26.2-fabric`. Boş mod derlenir, geliştirme istemcisi açılır, mod yüklenir.
 2. Ayar modeli + JSON, tuşlar, dil dosyaları, `compat/` çizim arayüzü.
 3. Envanter paneli.
 4. Dayanıklılık paneli + yanıp sönme.
 5. İksir etkileri paneli.
 6. Ok sayacı.
 7. Ayar ekranı + yerleşim düzenleyici.
-8. İkon, README (TR + EN), kontrol listesi, `v0.1.0` etiketi, jar `dist/` klasöründe.
+8. İkon, README (TR + EN), kontrol listesi, jar `dist/` klasöründe. (`v0.1.0` etiketi/release yalnızca onayla.)
+9. **Modrinth hazırlığı.** Kullanıcı modu gerçek oyununda deneyip onay verdikten **sonra** yapılır.
+   - `modrinth/` klasörüne:
+     - Açıklama, Türkçe + İngilizce. Inventory HUD+ adı ve yazıları kullanılmaz.
+     - Kısa özet.
+     - v0.1.0 değişiklik notu.
+     - 512×512 simge.
+     - Panelleri gösteren 3–4 ekran görüntüsü. Geliştirme istemcisinden alınır; kişisel bilgi
+       (gerçek kullanıcı adı, sunucu, dosya yolu, bildirim) görünmez.
+   - Formda girilecek bilgilerin listesi (`modrinth/FORM.md`):
+     - Proje adı ve önerilen kısa ad (slug).
+     - Kategoriler.
+     - Ortam: istemci gerekli, sunucu gerekmez.
+     - Lisans: MIT.
+     - Oyun sürümü: 26.2.
+     - Yükleyici: Fabric.
+     - Bağımlılık: Fabric API (zorunlu).
+     - Kaynak kodu bağlantısı. Deponun açık mı gizli mi olacağına kullanıcı yükleme sırasında karar verir.
+   - Modrinth'in güncel içerik kuralları kontrol edilir ve modun bunlara uyduğu `modrinth/KURALLAR.md` içinde maddeler halinde yazılır.
+   - Yüklemeyi kullanıcı elle yapar. Modrinth hesabına, şifresine ya da API anahtarına erişilmez.
 
 **v0.2 (1.21 → en yeni)**
-9. En yeni sürümden geriye doğru düğüm ekle: 26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21.
-   Her grupta: derle, eksik `compat/` dallarını yaz, `runClient` ile kısa duman testi yap.
-10. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
+10. En yeni sürümden geriye doğru düğüm ekle: 26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21.
+    Her grupta: derle, eksik `compat/` dallarını yaz, `runClient` ile kısa duman testi yap.
+11. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
 
 ---
 
