@@ -11,22 +11,16 @@ val requiredJava: JavaVersion = when {
     sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
     else -> JavaVersion.VERSION_21
 }
-// 26.1: Fabric API modülü fabric-key-binding-api-v1 → fabric-key-mapping-api-v1
-val keyMappingModule = if (sc.current.parsed >= "26.1") "fabric-key-mapping-api-v1" else "fabric-key-binding-api-v1"
 
 dependencies {
-    // Geliştirme istemcisine yalnızca gereken Fabric API modüllerini koyar (indirme küçük kalır).
-    // Oyuncu tarafında fabric.mod.json'daki "fabric-api" bağımlılığı geçerlidir.
-    fun fapi(vararg modules: String) {
-        for (it in modules) modImplementation(fabricApi.module(it, sc.properties["deps.fabric_api"]))
-    }
-
     minecraft("com.mojang:minecraft:${sc.current.version}")
     // Karartılmış sürümlerde (1.21.x) Mojang adlarını uygular; 26.1+ için etkisizdir
     loomx.applyMojangMappings()
 
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
-    fapi("fabric-api-base", "fabric-lifecycle-events-v1", "fabric-rendering-v1", keyMappingModule)
+    // Tam Fabric API: fabric.mod.json "fabric-api" kimliğine bağlı ve oyuncuda da tam paket bulunur.
+    // (Tek tek modül eklemek geliştirme istemcisinde "fabric-api missing" hatası verir.)
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
 
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
