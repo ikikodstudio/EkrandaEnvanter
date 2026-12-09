@@ -41,7 +41,10 @@
 - `./build.sh` → `26.2-fabric` jar'ı `dist/` içine. (`./build.sh all` → v0.2'de tüm gruplar)
 - `./test.sh` → dil anahtarı eşitliği + sabit metin taraması + JUnit (`core/`) + derleme
 - `./test.sh client` → geliştirme istemcisi (`run/`, `lang:tr_tr`)
-- `./test.sh gametest` → (deneme) otomatik istemci testi + ekran görüntüsü
+- `./test.sh gametest` → otomatik istemci testi; görüntüler `build/ekran-goruntuleri/` (ekran izni gerekmez).
+  Görsel değişiklikten sonra çalıştır ve görüntülere bak. Yeni panel → `PanelScreenshotTest`'e senaryo ekle.
+- **`runDirectory = run/` yalnızca `client` çalıştırma ayarına verilir.** Oyun testi kendi klasörünü her seferinde
+  siler; `runConfigs.all` ile `run/` verilirse `run/` silinir (bir kez oldu, bkz. build.gradle.kts).
 - Betikler Java 25'i `/usr/libexec/java_home -v 25` ya da `~/Library/Java/JavaVirtualMachines/jdk-25*` ile bulur.
   Sistem Java'sı 17'dir ve Gradle'ı çalıştırmaya yetmez.
 

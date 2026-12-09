@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "ekrandaenvanter-gametest",
+  "version": "1.0.0",
+  "name": "Ekranda Envanter Gametest",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.ikikodstudio.ekrandaenvanter.gametest.PanelScreenshotTest"
+    ]
+  },
+  "depends": {
+    "ekrandaenvanter": "*"
+  }
+}

@@ -27,13 +27,29 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// İstemci oyun testi (./test.sh gametest): src/gametest/ kaynak kümesi, runClientGameTest görevi.
+// Kendi geçici dünyasını build/run/clientGameTest altında kurar; run/ ve gerçek Minecraft klasörüne dokunmaz.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "ekrandaenvanter-gametest"
+        enableGameTests = false        // sunucu tarafı oyun testi yok
+        enableClientGameTests = true
+        eula = false                   // EULA kullanıcı adına kabul edilmez (tek oyunculu testte gerekmez)
+    }
+}
+
 loom {
     fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json")
 
     runConfigs.all {
         preferGradleTask = true
-        // Geliştirme istemcisi YALNIZCA projenin içindeki run/ klasörünü kullanır
-        // (gerçek ~/Library/Application Support/minecraft klasörüne asla dokunulmaz)
+    }
+    // Geliştirme istemcisi YALNIZCA projenin içindeki run/ klasörünü kullanır
+    // (gerçek ~/Library/Application Support/minecraft klasörüne asla dokunulmaz).
+    // DİKKAT: bunu runConfigs.all ile verme. Oyun testi (clientGameTest) kendi klasörünü
+    // (build/run/clientGameTest) her çalıştırmada SİLER; run/ verilirse run/ silinir.
+    runConfigs.named("client") {
         runDirectory = rootProject.file("run")
     }
 }

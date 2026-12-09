@@ -3,6 +3,7 @@ package com.ikikodstudio.ekrandaenvanter;
 import com.ikikodstudio.ekrandaenvanter.config.ConfigStore;
 import com.ikikodstudio.ekrandaenvanter.core.ModSettings;
 import com.ikikodstudio.ekrandaenvanter.hud.HudRenderer;
+import com.ikikodstudio.ekrandaenvanter.hud.InventoryPanel;
 import java.nio.file.Path;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +24,7 @@ public final class EkrandaEnvanter {
         store = new ConfigStore(configDir.resolve(MOD_ID + ".json"));
         settings = store.load();
         store.save(settings); // ilk açılışta dosyayı oluşturur, eski/bozuk değerleri düzeltilmiş haliyle yazar
+        HUD.add(new InventoryPanel());
         LOGGER.info("[{}] yüklendi, ayarlar: {}", MOD_ID, store.file());
     }
 

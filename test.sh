@@ -2,6 +2,7 @@
 # Denetimler ve testler. Gerçek Minecraft klasörüne ASLA dokunmaz; istemci yalnızca ./run içinde çalışır.
 #   ./test.sh          → dil dosyası + sabit metin denetimi, JUnit, derleme
 #   ./test.sh client   → geliştirme istemcisini açar (gradlew runClient, çalışma klasörü ./run)
+#   ./test.sh gametest → otomatik istemci testi + ekran görüntüleri (build/ekran-goruntuleri/)
 set -euo pipefail
 cd "$(dirname "$0")"
 source scripts/ortam.sh
@@ -41,7 +42,7 @@ case "$kip" in
         dil_denetimi
         sabit_metin_denetimi
         echo "==> JUnit testleri ve derleme ($dugum)"
-        ./gradlew ":$dugum:test" ":$dugum:build"
+        ./gradlew ":$dugum:test" ":$dugum:build" ":$dugum:compileGametestJava"
         echo "==> Test özeti"
         python3 -I - versions/"$dugum"/build/test-results/test <<'PY'
 import glob, sys, xml.etree.ElementTree as ET
@@ -60,8 +61,19 @@ PY
         [ -f run/options.txt ] || echo "lang:tr_tr" > run/options.txt
         ./gradlew ":$dugum:runClient"
         ;;
+    gametest)
+        # Otomatik istemci testi: geçici test dünyası build/run/clientGameTest altında kurulur ve silinir.
+        # Oyun penceresi birkaç saniye görünür; ekran görüntülerini oyun kendisi dosyaya yazar.
+        ./gradlew ":$dugum:runClientGameTest"
+        hedef="build/ekran-goruntuleri"
+        rm -rf "$hedef" && mkdir -p "$hedef"
+        cp versions/"$dugum"/build/run/clientGameTest/screenshots/*.png "$hedef"/ 2>/dev/null || true
+        echo
+        echo "Ekran görüntüleri:"
+        ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
+        ;;
     *)
-        echo "Kullanım: ./test.sh [check|client] [düğüm]" >&2
+        echo "Kullanım: ./test.sh [check|client|gametest] [düğüm]" >&2
         exit 2
         ;;
 esac

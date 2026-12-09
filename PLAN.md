@@ -227,8 +227,14 @@ dizinidir (git'e girmez). Oyun dosyaları Gradle önbelleğine (`~/.gradle`) ine
 - `./test.sh`: dil anahtarı ve sabit metin denetimleri, `core/` JUnit testleri, derleme.
 - `./test.sh client`: geliştirme istemcisini açar (`gradlew runClient`). İlk açılışta `run/options.txt` içine `lang:tr_tr` yazılır.
   Dünya `run/saves/` altında, oyuncu adı geliştirme varsayılanıdır (çevrimdışı).
-- (Deneme) `./test.sh gametest`: Fabric istemci oyun testi. Otomatik bir dünya açar, panelleri çizer ve ekran görüntüsü alır.
-  Böylece görsel doğrulamayı ben de yapabilirim. 26.2'de sorunsuz çalışırsa kalır.
+- `./test.sh gametest`: Fabric istemci oyun testi (`src/gametest/`). Geçici bir test dünyası kurar
+  (`versions/<düğüm>/build/run/clientGameTest`, her çalıştırmada silinip yeniden kurulur), envantere örnek eşyalar koyar,
+  J tuşunu gerçekten basarak dener ve ekran görüntülerini `build/ekran-goruntuleri/` altına koyar.
+  - Görüntüleri oyun kendi çizim belleğinden yazar. macOS Ekran Kaydı/Erişilebilirlik izni **gerekmez**;
+    oyun penceresi birkaç saniye görünür.
+  - Test penceresi 854×480 boyutunda (otomatik GUI ölçeği 2, arayüz alanı 427×240 ≈ 1920×1080 + ölçek 4).
+    `TestScreenshotOptions.withSize()` kullanılmaz: dünyayı büyütür ama arayüzü yeniden yerleştirmez.
+  - EULA kullanıcı adına kabul edilmez (`eula = false`); tek oyunculu testte gerekmez.
 
 **v0.1 elle kontrol listesi:** paneller doğru çiziliyor; tuşlar çalışıyor; sürükle-bırak ve kayıt çalışıyor;
 eşik altında yanıp sönüyor; yay/arbalet ok sayısı doğru; etki süreleri geri sayıyor; Türkçe ve İngilizce metinler tam;
@@ -246,7 +252,7 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 **v0.1 (26.2)**
 1. ✅ İskelet: Stonecutter + Loom + `26.2-fabric`. Boş mod derlenir, geliştirme istemcisi açılır, mod yüklenir.
 2. ✅ Ayar modeli + JSON, tuşlar, dil dosyaları, `compat/` çizim arayüzü.
-3. Envanter paneli.
+3. ✅ Envanter paneli (+ istemci oyun testi ve ekran görüntüleri).
 4. Dayanıklılık paneli + yanıp sönme.
 5. İksir etkileri paneli.
 6. Ok sayacı.
