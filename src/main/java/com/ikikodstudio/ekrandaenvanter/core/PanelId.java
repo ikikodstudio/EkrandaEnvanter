@@ -13,8 +13,10 @@ public enum PanelId {
     EQUIPMENT_RIGHT("equipment_right", new PanelPosition(Anchor.BOTTOM_CENTER, 144, 20)),
     // İksir etkileri: sol üst köşe
     EFFECTS("effects", new PanelPosition(Anchor.TOP_LEFT, 4, 4)),
-    // Ok sayacı: kısayol çubuğunun sağ yanı (çubuk 182 px genişliğinde, alttan 22 px)
-    ARROWS("arrows", new PanelPosition(Anchor.BOTTOM_CENTER, 112, 3));
+    // Ok sayacı: kısayol çubuğunun sol altı (sol ekipman sütununun altı, çubuktaki ikonlarla aynı hizada)
+    ARROWS("arrows", new PanelPosition(Anchor.BOTTOM_CENTER, -144, 3)),
+    // Boş yuva sayacı: kısayol çubuğunun sağ altı (sağ ekipman sütununun altı)
+    EMPTY_SLOTS("empty_slots", new PanelPosition(Anchor.BOTTOM_CENTER, 144, 3));
 
     public final String key;
     public final PanelPosition defaultPosition;

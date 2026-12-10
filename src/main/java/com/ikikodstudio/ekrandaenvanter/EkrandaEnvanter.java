@@ -2,7 +2,9 @@ package com.ikikodstudio.ekrandaenvanter;
 
 import com.ikikodstudio.ekrandaenvanter.config.ConfigStore;
 import com.ikikodstudio.ekrandaenvanter.core.ModSettings;
+import com.ikikodstudio.ekrandaenvanter.hud.ArrowPanel;
 import com.ikikodstudio.ekrandaenvanter.hud.EffectsPanel;
+import com.ikikodstudio.ekrandaenvanter.hud.EmptySlotsPanel;
 import com.ikikodstudio.ekrandaenvanter.hud.EquipmentPanel;
 import com.ikikodstudio.ekrandaenvanter.hud.HudRenderer;
 import com.ikikodstudio.ekrandaenvanter.hud.InventoryPanel;
@@ -30,6 +32,8 @@ public final class EkrandaEnvanter {
         HUD.add(EquipmentPanel.left());
         HUD.add(EquipmentPanel.right());
         HUD.add(new EffectsPanel());
+        HUD.add(new ArrowPanel());
+        HUD.add(new EmptySlotsPanel());
         LOGGER.info("[{}] yüklendi, ayarlar: {}", MOD_ID, store.file());
     }
 

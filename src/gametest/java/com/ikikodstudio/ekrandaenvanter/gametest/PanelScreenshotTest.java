@@ -2,6 +2,8 @@ package com.ikikodstudio.ekrandaenvanter.gametest;
 
 import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
+import com.ikikodstudio.ekrandaenvanter.hud.ArrowPanel;
+import com.ikikodstudio.ekrandaenvanter.hud.EmptySlotsPanel;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -45,6 +47,8 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
             inventoryScenarios(context, server);
             equipmentScenarios(context, server);
             effectScenarios(context, server);
+            counterScenarios(context, server);
+            allPanelsScenario(context, server);
         }
     }
 
@@ -120,6 +124,52 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
         context.waitTicks(2);
         screenshot(context, "iksir-vanilya-gizli");
         context.runOnClient(mc -> EkrandaEnvanter.settings().hideVanillaEffects = false);
+    }
+
+    // ---- 6. adım: ok sayacı ve boş yuva sayacı ----
+
+    private static void counterScenarios(ClientGameTestContext context, TestServerContext server) {
+        server.runCommand("effect clear @a");
+        server.runCommand("clear @a");
+        fillInventory(server);                                                        // 48 ok, 4 boş yuva
+        equip(server, "inventory.6", "minecraft:spectral_arrow 10");                  // +10 → 58, 3 boş
+        equip(server, "hotbar.0", "minecraft:bow");                                   // elde yay
+        context.waitTicks(2);
+        int ammo = context.computeOnClient(mc -> ArrowPanel.countAmmo(mc.player, ArrowPanel.weapon(mc.player)));
+        check(ammo == 58, "ok sayısı 58 olmalı, bulunan: " + ammo);
+        int empty = context.computeOnClient(mc -> EmptySlotsPanel.countEmpty(mc.player));
+        check(empty == 3 + 8, "boş yuva 11 olmalı (3 ana envanter + 8 kısayol), bulunan: " + empty);
+        screenshot(context, "ok-ve-bos-yuva");
+
+        // Arbalet + yan elde havai fişek: fişek de sayılır (yalnızca elden atılabilir)
+        equip(server, "hotbar.0", "minecraft:crossbow");
+        equip(server, "weapon.offhand", "minecraft:firework_rocket 5");
+        context.waitTicks(2);
+        ammo = context.computeOnClient(mc -> ArrowPanel.countAmmo(mc.player, ArrowPanel.weapon(mc.player)));
+        check(ammo == 63, "arbalet: 58 ok + 5 fişek = 63 olmalı, bulunan: " + ammo);
+
+        // Yay yokken ok sayacı görünmez
+        equip(server, "hotbar.0", "minecraft:stone 64");
+        context.waitTicks(2);
+        check(context.computeOnClient(mc -> ArrowPanel.weapon(mc.player).isEmpty()), "elde yay yokken silah boş olmalı");
+    }
+
+    // ---- hepsi birlikte ----
+
+    private static void allPanelsScenario(ClientGameTestContext context, TestServerContext server) {
+        server.runCommand("clear @a");
+        fillInventory(server);
+        equip(server, "hotbar.0", "minecraft:bow[minecraft:damage=300]");
+        equip(server, "hotbar.1", "minecraft:stone 64");
+        equip(server, "weapon.offhand", "minecraft:shield[minecraft:damage=100]");
+        equip(server, "armor.head", "minecraft:iron_helmet[minecraft:damage=40]");
+        equip(server, "armor.chest", "minecraft:diamond_chestplate");
+        equip(server, "armor.legs", "minecraft:golden_leggings[minecraft:damage=60]");
+        equip(server, "armor.feet", "minecraft:leather_boots[minecraft:damage=10]");
+        server.runCommand("effect give @a minecraft:speed 125 1");
+        server.runCommand("effect give @a minecraft:strength 45");
+        context.waitTicks(5);
+        screenshot(context, "hepsi-birlikte");
     }
 
     // ---- yardımcılar ----
