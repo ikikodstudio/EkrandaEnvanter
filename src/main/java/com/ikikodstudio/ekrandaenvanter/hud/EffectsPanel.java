@@ -53,6 +53,11 @@ public final class EffectsPanel implements HudPanel {
     }
 
     @Override
+    public Size placeholderSize() {
+        return new Size(TEXT_X + 50, 2 * ROW - (ROW - ICON)); // iki satırlık örnek
+    }
+
+    @Override
     public void render(Minecraft mc, Canvas c) {
         for (int i = 0; i < lines.size(); i++) {
             Line line = lines.get(i);

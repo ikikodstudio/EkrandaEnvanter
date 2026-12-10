@@ -3,6 +3,7 @@ package com.ikikodstudio.ekrandaenvanter.input;
 import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.ikikodstudio.ekrandaenvanter.compat.McCompat;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
+import com.ikikodstudio.ekrandaenvanter.screen.SettingsScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
@@ -32,7 +33,7 @@ public final class ModKeys {
             EkrandaEnvanter.saveSettings();
         }
         while (openSettings.consumeClick()) {
-            // 7. adım: ayar ekranı burada açılacak
+            if (McCompat.screen(mc) == null) McCompat.setScreen(mc, new SettingsScreen(null));
         }
     }
 }

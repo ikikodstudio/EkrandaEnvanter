@@ -36,6 +36,33 @@ class ModSettingsTest {
     }
 
     @Test
+    void arkaPlanKoyulugu() {
+        ModSettings s = ModSettings.defaults();
+        assertEquals(0, s.backgroundOpacity);
+        assertEquals(0, s.backgroundColor());
+        s.backgroundOpacity = 50;
+        assertEquals(0x80000000, s.backgroundColor());
+        s.backgroundOpacity = 100;
+        assertEquals(0xFF000000, s.backgroundColor());
+        s.backgroundOpacity = 250;
+        s.sanitize();
+        assertEquals(ModSettings.BACKGROUND_MAX, s.backgroundOpacity);
+        s.backgroundOpacity = -1;
+        s.sanitize();
+        assertEquals(ModSettings.BACKGROUND_MIN, s.backgroundOpacity);
+    }
+
+    @Test
+    void yerlesimSifirlanirAcikKapaliKorunur() {
+        ModSettings s = ModSettings.defaults();
+        s.panel(PanelId.INVENTORY).set(new PanelPosition(Anchor.TOP_RIGHT, 7, 9));
+        s.setEnabled(PanelId.ARROWS, false);
+        s.resetLayout();
+        assertEquals(PanelId.INVENTORY.defaultPosition, s.panel(PanelId.INVENTORY).position());
+        assertFalse(s.isEnabled(PanelId.ARROWS));
+    }
+
+    @Test
     void olcekAdimaYuvarlanir() {
         ModSettings s = new ModSettings();
         s.hudScale = 1.137;

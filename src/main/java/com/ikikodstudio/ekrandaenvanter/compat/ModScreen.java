@@ -1,0 +1,67 @@
+package com.ikikodstudio.ekrandaenvanter.compat;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Modun ekranları için sürümden bağımsız temel sınıf. Sürüme özel çizim ve fare olayı imzaları burada kalır;
+ * alt sınıflar yalnızca {@link Canvas} ve düz koordinatlarla çalışır.
+ * - 26.1+: extractRenderState(GuiGraphicsExtractor, …) (önceden render(GuiGraphics, …))
+ * - 1.21.9+: fare olayları MouseButtonEvent nesnesiyle gelir (önceden x, y, button)
+ */
+public abstract class ModScreen extends Screen {
+    protected ModScreen(Component title) {
+        super(title);
+    }
+
+    /** Ekranın arkası: 0 = hiç karartma (HUD açıkça görünür). Bulanıklaştırma yapılmaz. */
+    protected abstract int backgroundColor();
+
+    /** Düğmelerin üstüne çizilenler (başlık, çerçeveler…). */
+    protected void draw(Canvas canvas, int mouseX, int mouseY) {}
+
+    /** Düğmelere denk gelmeyen tıklama. İşlendiyse true. */
+    protected boolean onMouseDown(double x, double y, int button) {
+        return false;
+    }
+
+    protected boolean onMouseDrag(double x, double y, int button) {
+        return false;
+    }
+
+    protected boolean onMouseUp(double x, double y, int button) {
+        return false;
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        int color = backgroundColor();
+        if (color != 0) graphics.fill(0, 0, width, height, color);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        draw(new GuiCanvas(graphics, font), mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (super.mouseClicked(event, doubleClick)) return true;
+        return onMouseDown(event.x(), event.y(), event.button());
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (onMouseDrag(event.x(), event.y(), event.button())) return true;
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        boolean handled = onMouseUp(event.x(), event.y(), event.button());
+        return super.mouseReleased(event) || handled;
+    }
+}

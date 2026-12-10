@@ -15,6 +15,10 @@ public final class ModSettings {
     public static final double SCALE_MAX = 2.0;
     public static final double SCALE_STEP = 0.05;
     public static final double SCALE_DEFAULT = 1.0;
+    public static final int BACKGROUND_MIN = 0;
+    public static final int BACKGROUND_MAX = 100;
+    /** Varsayılan 0: paneller arka plansız. */
+    public static final int BACKGROUND_DEFAULT = 0;
 
     /** Panel başına ayarlar. */
     public static final class Panel {
@@ -45,6 +49,8 @@ public final class ModSettings {
     /** Dayanıklılık bu yüzdenin altına inince uyarı (yanıp sönme). */
     public int durabilityWarningPercent = WARNING_DEFAULT;
     public double hudScale = SCALE_DEFAULT;
+    /** Panel arka planının koyuluğu (%); 0 = arka plan yok. */
+    public int backgroundOpacity = BACKGROUND_DEFAULT;
     /** Oyunun kendi efekt simgelerini (sağ üst) gizle. */
     public boolean hideVanillaEffects = false;
     /** Anahtar: {@link PanelId#key} */
@@ -64,6 +70,7 @@ public final class ModSettings {
         hudScale = Math.max(SCALE_MIN, Math.min(SCALE_MAX, Math.round(hudScale / SCALE_STEP) * SCALE_STEP));
         // 0.05 adımlarında kayan nokta artığını temizle (ör. 1.1500000000000001)
         hudScale = Math.round(hudScale * 100) / 100.0;
+        backgroundOpacity = Math.max(BACKGROUND_MIN, Math.min(BACKGROUND_MAX, backgroundOpacity));
 
         Map<String, Panel> clean = new LinkedHashMap<>();
         for (PanelId id : PanelId.values()) {
@@ -96,6 +103,19 @@ public final class ModSettings {
         Panel p = panel(id);
         p.enabled = !p.enabled;
         return p.enabled;
+    }
+
+    /** Panelleri varsayılan yerlerine taşır (açık/kapalı durumları korunur). */
+    public void resetLayout() {
+        for (PanelId id : PanelId.values()) {
+            panel(id).set(id.defaultPosition);
+        }
+    }
+
+    /** Arka plan rengi (0xAARRGGBB, siyah); koyuluk 0 ise 0 (çizilmez). */
+    public int backgroundColor() {
+        int alpha = Math.round(backgroundOpacity * 255 / 100f);
+        return alpha << 24;
     }
 
     /** Kalan dayanıklılık uyarı eşiğinde ya da altında mı? (dayanıklılığı olmayan eşya için hayır) */

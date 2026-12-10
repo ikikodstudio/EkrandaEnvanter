@@ -44,4 +44,15 @@ public final class EkrandaEnvanter {
     public static void saveSettings() {
         if (store != null) store.save(settings);
     }
+
+    /** Tüm ayarları varsayılana döndürür ve kaydeder. */
+    public static void resetSettings() {
+        settings = ModSettings.defaults();
+        saveSettings();
+    }
+
+    /** Ayar dosyasının yolu (henüz başlatılmadıysa null). */
+    public static Path configFile() {
+        return store == null ? null : store.file();
+    }
 }

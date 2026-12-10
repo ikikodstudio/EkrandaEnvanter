@@ -7,7 +7,8 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "com.ikikodstudio.ekrandaenvanter.gametest.HudLeakTest",
-      "com.ikikodstudio.ekrandaenvanter.gametest.PanelScreenshotTest"
+      "com.ikikodstudio.ekrandaenvanter.gametest.PanelScreenshotTest",
+      "com.ikikodstudio.ekrandaenvanter.gametest.SettingsScreenTest"
     ]
   },
   "depends": {

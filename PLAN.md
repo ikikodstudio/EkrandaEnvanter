@@ -215,20 +215,28 @@ Görüntüde yetersiz kalırsa yedek çözüm: ortadaki yuvaya boşluk bırakmak
   (İlk öneri I/O idi. 26.2'de O = Arkadaşlar, I = F3+I hata ayıklama kısayolu olduğu için
   ikisi de boş olan J/K seçildi. Kontrol, geliştirme istemcisinin `options.txt` dosyasıyla yapıldı.)
 
-**Ayar ekranı** (Mod Menu gerekmez; tuşla açılır). Ayarlar az ve varsayılanları iyi:
-1. Envanter paneli: açık/kapalı (varsayılan açık; tuş da bunu değiştirir ve durum kaydedilir)
-2. Zırh dayanıklılığı: açık/kapalı (açık)
-3. İksir paneli: açık/kapalı (açık)
+**Ayar ekranı** (K tuşu; Mod Menu gerekmez). Ayarlar az ve varsayılanları iyi. Değişiklik hemen uygulanır
+(arkadaki HUD soluk görünür), ekran kapanınca `config/ekrandaenvanter.json` dosyasına yazılır:
+1. Envanter paneli: açık/kapalı (varsayılan açık; J tuşu da bunu değiştirir ve durum kaydedilir)
+2. Zırh ve eldekiler: açık/kapalı (açık). Sol ve sağ sütun tek düğmeyle birlikte açılıp kapanır.
+3. İksir etkileri: açık/kapalı (açık)
 4. Ok sayacı: açık/kapalı (açık)
 5. Boş yuva sayacı: açık/kapalı (açık)
-6. Dayanıklılık uyarı eşiği: %1–%50 (10)
-7. HUD ölçeği: 0.5–2.0 (1.0)
-8. Panel arka plan koyuluğu: %0–%100 (varsayılan **0** = arka plan yok)
-9. Oyunun kendi efekt simgelerini gizle (sağ üstteki vanilya göstergesi): açık/kapalı (varsayılan **kapalı**)
-10. Düğmeler: "Panelleri taşı" (yerleşim düzenleyiciyi açar), "Varsayılana dön", "Bitti"
+6. Uyarı eşiği (dayanıklılık): %1–%50 (10)
+7. HUD ölçeği: %50–%200, 5'er adım (%100)
+8. Arka plan koyuluğu: %0–%100, 5'er adım (varsayılan **0** = arka plan yok). Siyah, panelin 2 px dışına taşar.
+9. Oyunun efekt simgelerini gizle (sağ üstteki vanilya göstergesi): açık/kapalı (varsayılan **kapalı**)
+10. Düğmeler: "Panelleri taşı…" (yerleşim düzenleyici), "Varsayılana dön" (tüm ayarlar + konumlar), "Bitti"
 
-**Yerleşim düzenleyici:** tüm paneller örnek içerikle çerçeveli gösterilir. Fareyle sürüklenir ve ekran içine sıkıştırılır.
-Esc ya da "Bitti" ile kaydedilir.
+**Yerleşim düzenleyici:** paneller arkadaki HUD'da gerçek yerlerinde ve gerçek içerikleriyle çizilir (önizleme kipi),
+düzenleyici üstlerine çerçeve çizer. Altı parça ayrı ayrı sürüklenir: envanter, sol sütun, sağ sütun, efektler,
+ok sayacı, boş yuva sayacı. O an içeriği olmayan paneller (ör. efekt yok, elde yay yok) yarı saydam yer tutucu kutu,
+kapalı paneller gri çerçeveyle görünür. Fare üstündeki panelin adı gösterilir. Paneller ekran dışına çıkamaz
+(bırakılan konum ekran içine sıkıştırılır ve en yakın 3×3 çapaya göre saklanır). "Varsayılana dön" yalnızca konumları
+sıfırlar (açık/kapalı durumu korunur). Esc ya da "Bitti" ile kaydedilip ayar ekranına dönülür.
+
+**İleride belki (v0.1 kapsamı dışında, kullanıcı kararı 2026-12-10):** birinci şahısta oyuncunun kendi efekt
+parçacıklarını gizleme. Bu vanilya davranışıdır (bkz. §6 `TestEffects` notu), modun işi sayılmadı; ayar eklenmedi.
 
 **Diğer davranışlar**
 - F1 (arayüz gizli) açıkken paneller çizilmez.
@@ -265,6 +273,9 @@ dizinidir (git'e girmez). Oyun dosyaları Gradle önbelleğine (`~/.gradle`) ine
     `/effect give … true` simgeyi de gizlediği için efekt kodla verilir.
   - `HudLeakTest`: paneller açık ve kapalı iki görüntü (her yapılandırmada 30 kare) karşılaştırılır;
     panel alanı dışındaki her fark testi düşürür.
+  - `SettingsScreenTest`: K tuşu, düğmeler ve gerçek fare sürüklemesiyle ayar ekranı ve yerleşim düzenleyici;
+    ekran dışına sürüklenen panelin köşeye sıkıştığı, "Varsayılana dön", kaydırıcı ve ayarların dosyaya yazıldığı
+    (dosya diskten yeniden okunarak) denetlenir. Görüntüler 12–15.
 
 **v0.1 elle kontrol listesi:** paneller doğru çiziliyor; tuşlar çalışıyor; sürükle-bırak ve kayıt çalışıyor;
 eşik altında yanıp sönüyor; yay/arbalet ok sayısı doğru; etki süreleri geri sayıyor; Türkçe ve İngilizce metinler tam;
@@ -286,7 +297,7 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 4. ✅ Zırh dayanıklılığı (hotbar'ın iki yanı) + eldeki eşya + yanıp sönme.
 5. ✅ İksir etkileri paneli (sol üst) + oyunun kendi efekt simgelerini gizleme ayarı.
 6. ✅ Ok sayacı (sol alt) + boş yuva sayacı (sağ alt).
-7. Ayar ekranı (arka plan koyuluğu dahil) + yerleşim düzenleyici (sürükle-bırak).
+7. ✅ Ayar ekranı (K; arka plan koyuluğu dahil) + yerleşim düzenleyici (sürükle-bırak, varsayılana dön).
 8. İkon, README (TR + EN), kontrol listesi, jar `dist/` klasöründe. (`v0.1.0` etiketi/release yalnızca onayla.)
 9. **Modrinth hazırlığı.** Kullanıcı modu gerçek oyununda deneyip onay verdikten **sonra** yapılır.
    - `modrinth/` klasörüne:
@@ -321,7 +332,7 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 - Varsayılan tuşlar J ve K (I/O 26.2'de dolu, bkz. §5).
 - Kod tanımlayıcıları İngilizce, yorumlar ve commit mesajları Türkçe.
 - Fabric API zorunlu bağımlılık (Fabric modlarında yaygın; mods klasöründe bulunmalı).
-- Vanilya efekt göstergesi (sağ üst) varsayılan olarak görünür; ayarlardan gizlenebilir (§5, ayar 7).
+- Vanilya efekt göstergesi (sağ üst) varsayılan olarak görünür; ayarlardan gizlenebilir (§5, ayar 9).
 
 ---
 

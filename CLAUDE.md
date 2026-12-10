@@ -31,7 +31,7 @@
 - Düğümler `<mc>-fabric` adlı (`26.2-fabric`); tüm sürüm özellikleri tek dosyada: `stonecutter.properties.toml`.
 - Kaynak kodda **Mojang adları** kullanılır (1.21.x'te `officialMojangMappings`, 26.x zaten karartmasız).
 - Sürüm koşulları (`//? if >=1.21.6 {` …) **yalnızca `compat/` ve `fabric/` paketlerinde.**
-  `core/`, `config/`, `hud/`, `input/`, `screen/` koşulsuz kalır; sürüme özel bir şey gerekirse `compat/` (`McCompat`, `Canvas`/`GuiCanvas`) içine yöntem ekle.
+  `core/`, `config/`, `hud/`, `input/`, `screen/` koşulsuz kalır; sürüme özel bir şey gerekirse `compat/` (`McCompat`, `Canvas`/`GuiCanvas`, ekranlar için `ModScreen`/`Widgets`) içine yöntem ekle.
 - Her koşullu bloğun yanına kısa bir neden yorumu yaz (ör. `// 1.21.6: pose() artık Matrix3x2fStack`).
 - Ham OpenGL çağrısı yok (26.2+ Vulkan). Sabit GLFW tuş kodu yok; `InputConstants` kullan (26.3+ SDL).
 - Yükleyiciye özel kod yalnızca `fabric/` paketinde (ileride `neoforge/` eklenebilsin).

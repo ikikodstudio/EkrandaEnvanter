@@ -4,6 +4,7 @@ import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.ikikodstudio.ekrandaenvanter.compat.Canvas;
 import com.ikikodstudio.ekrandaenvanter.compat.McCompat;
 import com.ikikodstudio.ekrandaenvanter.core.ModSettings;
+import com.ikikodstudio.ekrandaenvanter.core.PanelId;
 import com.ikikodstudio.ekrandaenvanter.core.PanelPosition;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,12 +12,24 @@ import net.minecraft.client.Minecraft;
 
 /** Açık panelleri ayarlardaki konum ve ölçekle her karede çizer. */
 public final class HudRenderer {
-    /** Ekrandaki panel alanı (GUI pikseli, ölçek uygulanmış). */
-    public record Rect(int x, int y, int width, int height) {}
+    /** Arka plan, panel alanının bu kadar dışına taşar (ölçeklenmemiş GUI pikseli). */
+    public static final int BACKGROUND_PAD = 2;
+
+    /**
+     * Ekrandaki panel alanı (GUI pikseli, ölçek uygulanmış).
+     * {@code placeholder}: yalnızca önizlemede; panelin şu an gösterecek içeriği yok ya da panel kapalı.
+     */
+    public record Rect(PanelId id, int x, int y, int width, int height, boolean placeholder) {
+        public boolean contains(double px, double py) {
+            return px >= x && px < x + width && py >= y && py < y + height;
+        }
+    }
 
     private final List<HudPanel> panels = new ArrayList<>();
     /** Son karede çizilen panellerin alanları (yerleşim düzenleyici ve oyun testindeki sızıntı denetimi için). */
     private final List<Rect> lastRects = new ArrayList<>();
+    /** Yerleşim düzenleyici açıkken: kapalı ve içeriği olmayan paneller de yer tutucu olarak yerleşir. */
+    private boolean preview;
 
     public void add(HudPanel panel) {
         panels.add(panel);
@@ -30,22 +43,37 @@ public final class HudRenderer {
         return List.copyOf(lastRects);
     }
 
+    public void setPreview(boolean preview) {
+        this.preview = preview;
+    }
+
     public void render(Minecraft mc, Canvas canvas) {
         lastRects.clear();
         if (mc.player == null || McCompat.isHudHidden(mc)) return;
         ModSettings s = EkrandaEnvanter.settings();
         float scale = (float) s.hudScale;
+        int background = s.backgroundColor();
         for (HudPanel panel : panels) {
-            if (!s.isEnabled(panel.id())) continue;
-            HudPanel.Size size = panel.prepare(mc, canvas);
-            if (size == null) continue;
+            boolean enabled = s.isEnabled(panel.id());
+            if (!enabled && !preview) continue;
+            HudPanel.Size size = enabled ? panel.prepare(mc, canvas) : null;
+            boolean placeholder = size == null;
+            if (placeholder) {
+                if (!preview) continue;
+                size = panel.placeholderSize(); // içerik çizilmez; düzenleyici çerçeve + ad çizer
+            }
             int w = (int) Math.ceil(size.width() * scale);
             int h = (int) Math.ceil(size.height() * scale);
             PanelPosition.Point at = s.panel(panel.id()).position().resolve(canvas.width(), canvas.height(), w, h);
-            lastRects.add(new Rect(at.x(), at.y(), w, h));
+            lastRects.add(new Rect(panel.id(), at.x(), at.y(), w, h, placeholder));
+            if (placeholder) continue;
             canvas.push();
             canvas.translate(at.x(), at.y());
             canvas.scale(scale);
+            if (background != 0) {
+                canvas.fill(-BACKGROUND_PAD, -BACKGROUND_PAD,
+                        size.width() + BACKGROUND_PAD, size.height() + BACKGROUND_PAD, background);
+            }
             panel.render(mc, canvas);
             canvas.pop();
         }

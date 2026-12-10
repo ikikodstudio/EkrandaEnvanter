@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -45,6 +46,16 @@ public final class McCompat {
     /** F1 ile arayüz gizlendi mi? (26.2: gui.hud.isHidden(); eski sürümlerde options.hideGui) */
     public static boolean isHudHidden(Minecraft mc) {
         return mc.gui.hud.isHidden();
+    }
+
+    /** Ekran açar ya da (null ile) kapatır. 26.2: gui.setScreen (önceden Minecraft.setScreen). */
+    public static void setScreen(Minecraft mc, Screen screen) {
+        mc.gui.setScreen(screen);
+    }
+
+    /** Şu an açık ekran (yoksa null). */
+    public static Screen screen(Minecraft mc) {
+        return mc.gui.screen();
     }
 
     private static KeyMapping.Category category;
