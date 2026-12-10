@@ -98,9 +98,9 @@ public final class ModSettings {
         return p.enabled;
     }
 
-    /** Remaining/max oranı eşiğin altında mı? (max ≤ 0 ise hayır) */
-    public boolean isDurabilityLow(int remaining, int max) {
+    /** Kalan dayanıklılık uyarı eşiğinde ya da altında mı? (dayanıklılığı olmayan eşya için hayır) */
+    public boolean isDurabilityLow(int damage, int max) {
         if (max <= 0) return false;
-        return remaining * 100L <= (long) durabilityWarningPercent * max;
+        return (long) (max - damage) * 100 <= (long) durabilityWarningPercent * max;
     }
 }

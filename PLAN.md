@@ -188,7 +188,7 @@ kod ya da görsel kopyalanmadı):
 | Panel | Varsayılan konum | İçerik |
 |---|---|---|
 | **Envanter** | Ekranın tam ortası, nişangâhın etrafında | Ana envanterin 27 yuvası (9×3, kısayol çubuğu hariç): eşya ikonu, adet, oyunun kendi dayanıklılık çubuğu. Yuva aralığı 18 px, panel 160×52 (kısayol çubuğu 182 px). Nişangâh her zaman en üstte çizilir (bkz. not). Tuşla aç/kapat. |
-| **Zırh dayanıklılığı** (4. adım) | Kısayol çubuğunun iki yanı: solda miğfer + göğüslük, sağda pantolon + bot | Her parça için ikon + yüzde. Renk yüksekte yeşil, ortada sarı, düşükte kırmızı. Eşiğin (varsayılan **%10**) altında yanıp söner. Elde/yan elde dayanıklılığı olan eşya: öneri §5.1. |
+| **Zırh ve eldeki eşyalar** (4. adım) | Kısayol çubuğunun iki yanı: solda ana el + miğfer + göğüslük, sağda yan el + pantolon + bot | Her parça için ikon + yüzde. Renk yüksekte yeşil, ortada sarı, düşükte kırmızı. Eşiğin (varsayılan **%10**) altında yanıp söner. Ana el ve yan el de bu sütunlarda; ayrıntı §5.1. |
 | **İksir etkileri** (5. adım) | Sol üst köşe | Efekt ikonu, ad + seviye (oyunun kendi çevirisiyle), kalan süre `dd:ss`; sonsuz etkide `∞`. |
 | **Ok sayacı** (6. adım) | Kısayol çubuğunun sol altı | Ok ikonu + sayı. Yalnızca elde yay/arbalet varken görünür. Silahın kullanabildiği tüm mermiler sayılır (envanter + yan el; renkli/spektral oklar, arbalette havai fişek). Yaratıcı modda `∞`. |
 | **Boş yuva sayacı** (6. adım, **yeni**) | Kısayol çubuğunun sağ altı | İkon + envanterdeki boş yuva sayısı (ana envanter + kısayol çubuğu, 36 yuva). |
@@ -197,11 +197,17 @@ Not (nişangâh): Envanter paneli HUD sırasında nişangâhtan **önce** çizil
 üstüne çizdiği için ortadaki yuvada eşya olsa bile nişangâh görünür kalır ve 9×3 düzen bozulmaz.
 Görüntüde yetersiz kalırsa yedek çözüm: ortadaki yuvaya boşluk bırakmak.
 
-### 5.1 Eldeki eşyanın dayanıklılığı (öneri, 4. adımda kesinleşecek)
-Ana el ve yan eldeki eşya, dayanıklılığı varsa zırh gruplarının dış ucunda gösterilir:
-yan el sol grubun başında (oyunun yan el yuvası da solda), ana el sağ grubun sonunda.
-Dayanıklılığı olmayan eşya tutulurken o yer çizilmez.
-Ok sayacı ve boş yuva sayacı aynı yanlarda olduğu için 4. ve 6. adımlarda dikey sıralama birlikte ayarlanır.
+### 5.1 Zırh ve eldeki eşyalar (kesin, kullanıcı kararı)
+- Kısayol çubuğunun iki yanında iki sütun. **Sol** (yukarıdan aşağı): ana el, miğfer, göğüslük.
+  **Sağ**: yan el, pantolon, bot. Sütunlar çubuğun kenarından 32 px uzakta (solda oyunun yan el yuvası,
+  sağda saldırı göstergesi için yer); en alt sıra ok sayacı / boş yuva sayacına ayrılmıştır.
+- Hepsi **her zaman** görünür. Dayanıklılığı olan eşya: ikon + yüzde (Türkçede `%85`).
+  Olmayan eşya (blok, yemek…): ikon + adet.
+- Renk: %50 üstü yeşil, %26–50 sarı, %25 ve altı kırmızı. Uyarı eşiğinde/altında ikonun arkası kırmızı
+  yanıp söner (250 ms yanık / 250 ms sönük).
+- Boş yuva: oyunun kendi `container/slot/*` siluetleri (ana el kılıç, yan el kalkan, zırh yuvaları),
+  1 px gölgeyle; yazı yok. Başka modun görseli kullanılmaz.
+- Sol sütunda değer ikonun solunda (ikon çubuğa bakar), sağ sütunda ikonun sağında.
 
 **Tuşlar** (vanilya "Kontroller" menüsünde, "Ekranda Envanter" kategorisinde, değiştirilebilir):
 - Envanter panelini aç/kapat: varsayılan **J**
@@ -272,7 +278,7 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 1. ✅ İskelet: Stonecutter + Loom + `26.2-fabric`. Boş mod derlenir, geliştirme istemcisi açılır, mod yüklenir.
 2. ✅ Ayar modeli + JSON, tuşlar, dil dosyaları, `compat/` çizim arayüzü.
 3. ✅ Envanter paneli (+ istemci oyun testi ve ekran görüntüleri). Yeni yerleşim: ekran ortası, arka plansız.
-4. Zırh dayanıklılığı (hotbar'ın iki yanı) + eldeki eşya + yanıp sönme.
+4. ✅ Zırh dayanıklılığı (hotbar'ın iki yanı) + eldeki eşya + yanıp sönme.
 5. İksir etkileri paneli.
 6. Ok sayacı + boş yuva sayacı (yeni).
 7. Ayar ekranı (arka plan koyuluğu dahil) + yerleşim düzenleyici (sürükle-bırak).

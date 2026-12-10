@@ -2,6 +2,7 @@ package com.ikikodstudio.ekrandaenvanter;
 
 import com.ikikodstudio.ekrandaenvanter.config.ConfigStore;
 import com.ikikodstudio.ekrandaenvanter.core.ModSettings;
+import com.ikikodstudio.ekrandaenvanter.hud.EquipmentPanel;
 import com.ikikodstudio.ekrandaenvanter.hud.HudRenderer;
 import com.ikikodstudio.ekrandaenvanter.hud.InventoryPanel;
 import java.nio.file.Path;
@@ -25,6 +26,8 @@ public final class EkrandaEnvanter {
         settings = store.load();
         store.save(settings); // ilk açılışta dosyayı oluşturur, eski/bozuk değerleri düzeltilmiş haliyle yazar
         HUD.add(new InventoryPanel());
+        HUD.add(EquipmentPanel.left());
+        HUD.add(EquipmentPanel.right());
         LOGGER.info("[{}] yüklendi, ayarlar: {}", MOD_ID, store.file());
     }
 

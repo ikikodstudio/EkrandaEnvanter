@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 /** Sürümden sürüme değişen küçük Minecraft çağrıları. */
 public final class McCompat {
@@ -12,6 +13,16 @@ public final class McCompat {
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(EkrandaEnvanter.MOD_ID, path);
+    }
+
+    /** Oyunun kendi GUI sprite'ı (ör. "container/slot/helmet"). */
+    public static Identifier vanillaSprite(String path) {
+        return Identifier.withDefaultNamespace(path);
+    }
+
+    /** Yanıp sönme zamanlaması için oyun saati (ms). */
+    public static long millis() {
+        return Util.getMillis();
     }
 
     /** F1 ile arayüz gizlendi mi? (26.2: gui.hud.isHidden(); eski sürümlerde options.hideGui) */

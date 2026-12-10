@@ -5,8 +5,12 @@ public enum PanelId {
     // Envanter: ekranın tam ortası, nişangâhın etrafında (ortadaki yuva nişangâhın altına denk gelir;
     // nişangâh HUD sırasında panelden sonra çizilir, bkz. fabric/EkrandaEnvanterFabric)
     INVENTORY("inventory", new PanelPosition(Anchor.CENTER, 0, 0)),
-    // Dayanıklılık: sol kenar ortası (sohbet ve kısayol çubuğundan uzak)
-    DURABILITY("durability", new PanelPosition(Anchor.MIDDLE_LEFT, 4, 0)),
+    // Zırh + eldeki eşyalar, kısayol çubuğunun iki yanında (2 sütun: sol = ana el/miğfer/göğüslük,
+    // sağ = yan el/pantolon/bot). Panel 42 px genişliğinde; kısayol çubuğunun kenarından 32 px uzakta
+    // (solda oyunun yan el yuvası, sağda saldırı göstergesi için yer): 91 + 32 + 21 = 144.
+    // Alttan 20 px: en alt sıra ok sayacı / boş yuva sayacına ayrılmıştır.
+    EQUIPMENT_LEFT("equipment_left", new PanelPosition(Anchor.BOTTOM_CENTER, -144, 20)),
+    EQUIPMENT_RIGHT("equipment_right", new PanelPosition(Anchor.BOTTOM_CENTER, 144, 20)),
     // İksir etkileri: sol üst köşe
     EFFECTS("effects", new PanelPosition(Anchor.TOP_LEFT, 4, 4)),
     // Ok sayacı: kısayol çubuğunun sağ yanı (çubuk 182 px genişliğinde, alttan 22 px)

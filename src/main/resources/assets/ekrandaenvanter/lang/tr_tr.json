@@ -2,5 +2,7 @@
   "modmenu.descriptionTranslation.ekrandaenvanter": "Envanterini, zırh dayanıklılığını, iksir etkilerini ve ok sayını ekranda gösterir.",
   "key.category.ekrandaenvanter.main": "Ekranda Envanter",
   "key.ekrandaenvanter.toggle_inventory": "Envanter panelini aç/kapat",
-  "key.ekrandaenvanter.open_settings": "Ayar ekranını aç"
+  "key.ekrandaenvanter.open_settings": "Ayar ekranını aç",
+  "ekrandaenvanter.hud.percent": "%%%s",
+  "ekrandaenvanter.hud.infinite": "∞"
 }

@@ -1,6 +1,7 @@
 package com.ikikodstudio.ekrandaenvanter.compat;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -30,6 +31,9 @@ public interface Canvas {
 
     /** Oyunun kendi adet yazısı ve dayanıklılık çubuğu. */
     void itemDecorations(ItemStack stack, int x, int y);
+
+    /** Oyunun GUI atlasındaki bir sprite (ör. boş zırh yuvası silueti); argb ile renklendirilir/soldurulur. */
+    void sprite(Identifier sprite, int x, int y, int w, int h, int argb);
 
     /** Dönüşüm yığını: {@code push} → {@code translate}/{@code scale} → çizim → {@code pop}. */
     void push();

@@ -67,10 +67,11 @@ class ModSettingsTest {
 
     @Test
     void dayaniklilikEsigi() {
-        ModSettings s = ModSettings.defaults(); // %10
-        assertTrue(s.isDurabilityLow(10, 100));
-        assertFalse(s.isDurabilityLow(11, 100));
-        assertTrue(s.isDurabilityLow(0, 100));
-        assertFalse(s.isDurabilityLow(5, 0)); // dayanıklılığı olmayan eşya
+        ModSettings s = ModSettings.defaults(); // %10; parametreler: (hasar, en fazla)
+        assertTrue(s.isDurabilityLow(90, 100));   // %10 kaldı
+        assertFalse(s.isDurabilityLow(89, 100));  // %11 kaldı
+        assertTrue(s.isDurabilityLow(100, 100));  // bitti
+        assertTrue(s.isDurabilityLow(160, 165));  // demir miğfer, 5 kaldı
+        assertFalse(s.isDurabilityLow(0, 0));     // dayanıklılığı olmayan eşya
     }
 }

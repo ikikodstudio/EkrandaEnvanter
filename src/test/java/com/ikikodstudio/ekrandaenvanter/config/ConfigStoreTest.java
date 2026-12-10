@@ -61,6 +61,6 @@ class ConfigStoreTest {
         assertEquals(1.0, s.hudScale);
         assertFalse(s.isEnabled(PanelId.INVENTORY));
         assertEquals(PanelId.INVENTORY.defaultPosition, s.panel(PanelId.INVENTORY).position());
-        assertTrue(s.isEnabled(PanelId.DURABILITY));
+        assertTrue(s.isEnabled(PanelId.EQUIPMENT_LEFT));
     }
 }
