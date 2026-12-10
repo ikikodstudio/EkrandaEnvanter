@@ -189,7 +189,7 @@ kod ya da görsel kopyalanmadı):
 |---|---|---|
 | **Envanter** | Ekranın tam ortası, nişangâhın etrafında | Ana envanterin 27 yuvası (9×3, kısayol çubuğu hariç): eşya ikonu, adet, oyunun kendi dayanıklılık çubuğu. Yuva aralığı 18 px, panel 160×52 (kısayol çubuğu 182 px). Nişangâh her zaman en üstte çizilir (bkz. not). Tuşla aç/kapat. |
 | **Zırh ve eldeki eşyalar** (4. adım) | Kısayol çubuğunun iki yanı: solda ana el + miğfer + göğüslük, sağda yan el + pantolon + bot | Her parça için ikon + yüzde. Renk yüksekte yeşil, ortada sarı, düşükte kırmızı. Eşiğin (varsayılan **%10**) altında yanıp söner. Ana el ve yan el de bu sütunlarda; ayrıntı §5.1. |
-| **İksir etkileri** (5. adım) | Sol üst köşe | Efekt ikonu, ad + seviye (oyunun kendi çevirisiyle), kalan süre `dd:ss`; sonsuz etkide `∞`. |
+| **İksir etkileri** (5. adım) | Sol üst köşe (envanter ortada, zırh altta, oyunun kendi simgeleri sağ üstte; hiçbiriyle çakışmaz) | Oyunun efekt simgesi (18 px), ad + seviye (oyunun kendi çevirisiyle, ör. "Hız II"), alt satırda kalan süre `dd:ss` (son 10 sn kırmızı); sonsuz etkide `∞`. Efekt yoksa panel çizilmez. |
 | **Ok sayacı** (6. adım) | Kısayol çubuğunun sol altı | Ok ikonu + sayı. Yalnızca elde yay/arbalet varken görünür. Silahın kullanabildiği tüm mermiler sayılır (envanter + yan el; renkli/spektral oklar, arbalette havai fişek). Yaratıcı modda `∞`. |
 | **Boş yuva sayacı** (6. adım, **yeni**) | Kısayol çubuğunun sağ altı | İkon + envanterdeki boş yuva sayısı (ana envanter + kısayol çubuğu, 36 yuva). |
 
@@ -279,7 +279,7 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 2. ✅ Ayar modeli + JSON, tuşlar, dil dosyaları, `compat/` çizim arayüzü.
 3. ✅ Envanter paneli (+ istemci oyun testi ve ekran görüntüleri). Yeni yerleşim: ekran ortası, arka plansız.
 4. ✅ Zırh dayanıklılığı (hotbar'ın iki yanı) + eldeki eşya + yanıp sönme.
-5. İksir etkileri paneli.
+5. ✅ İksir etkileri paneli (sol üst) + oyunun kendi efekt simgelerini gizleme ayarı.
 6. Ok sayacı + boş yuva sayacı (yeni).
 7. Ayar ekranı (arka plan koyuluğu dahil) + yerleşim düzenleyici (sürükle-bırak).
 8. İkon, README (TR + EN), kontrol listesi, jar `dist/` klasöründe. (`v0.1.0` etiketi/release yalnızca onayla.)

@@ -44,6 +44,7 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
 
             inventoryScenarios(context, server);
             equipmentScenarios(context, server);
+            effectScenarios(context, server);
         }
     }
 
@@ -101,6 +102,24 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
         server.runCommand("clear @a");
         context.waitTicks(2);
         screenshot(context, "bos-siluetler");
+    }
+
+    // ---- 5. adım: iksir etkileri ----
+
+    private static void effectScenarios(ClientGameTestContext context, TestServerContext server) {
+        server.runCommand("effect give @a minecraft:speed 125 1");          // Hız II, 2:05
+        server.runCommand("effect give @a minecraft:strength 45");          // Güç, 0:45
+        server.runCommand("effect give @a minecraft:night_vision infinite"); // sonsuz → ∞
+        server.runCommand("effect give @a minecraft:regeneration 8 2");     // son 10 sn → kırmızı
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.player.getActiveEffects().size()) == 4, "4 efekt aktif olmalı");
+        screenshot(context, "iksir-etkileri");
+
+        // "Oyunun kendi efekt simgelerini gizle" açık → sağ üstteki vanilya simgeleri kaybolur
+        context.runOnClient(mc -> EkrandaEnvanter.settings().hideVanillaEffects = true);
+        context.waitTicks(2);
+        screenshot(context, "iksir-vanilya-gizli");
+        context.runOnClient(mc -> EkrandaEnvanter.settings().hideVanillaEffects = false);
     }
 
     // ---- yardımcılar ----

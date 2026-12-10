@@ -31,5 +31,12 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
             Minecraft mc = Minecraft.getInstance();
             EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
         });
+
+        // "Oyunun kendi efekt simgelerini gizle" ayarı: vanilya efekt öğesini ayara bağlı sarmalayıcıyla değiştir
+        HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> (graphics, delta) -> {
+            if (!EkrandaEnvanter.settings().hideVanillaEffects) {
+                vanilla.extractRenderState(graphics, delta);
+            }
+        });
     }
 }

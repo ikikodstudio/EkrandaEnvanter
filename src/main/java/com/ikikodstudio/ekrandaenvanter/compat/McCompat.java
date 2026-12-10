@@ -4,8 +4,14 @@ import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectUtil;
 
 /** Sürümden sürüme değişen küçük Minecraft çağrıları. */
 public final class McCompat {
@@ -23,6 +29,17 @@ public final class McCompat {
     /** Yanıp sönme zamanlaması için oyun saati (ms). */
     public static long millis() {
         return Util.getMillis();
+    }
+
+    /** Efektin 18×18 HUD simgesi (26.2: Hud.getMobEffectSprite; 1.21.x'te Gui sınıfındaydı). */
+    public static Identifier effectSprite(Holder<MobEffect> effect) {
+        return Hud.getMobEffectSprite(effect);
+    }
+
+    /** Kalan süre ("1:23", sonsuzsa oyunun kendi "∞" çevirisi), sunucunun tik hızına göre. */
+    public static Component effectDuration(MobEffectInstance effect, Minecraft mc) {
+        float tickRate = mc.level == null ? 20f : mc.level.tickRateManager().tickrate();
+        return MobEffectUtil.formatDuration(effect, 1.0f, tickRate);
     }
 
     /** F1 ile arayüz gizlendi mi? (26.2: gui.hud.isHidden(); eski sürümlerde options.hideGui) */
