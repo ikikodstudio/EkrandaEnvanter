@@ -1,0 +1,2 @@
+EN (forma bu girilir): Shows your inventory, armor durability, potion effects and arrow count on screen without opening the inventory.
+TR (yalnızca bilgi için): Envanterini, zırh dayanıklılığını, iksir etkilerini ve ok sayını envanteri açmadan ekranda gösterir.

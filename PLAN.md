@@ -304,7 +304,10 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
    Kaynak kodu / ana sayfa bağlantıları 9. adımda (Modrinth) kararlaştırılacak; şimdilik `fabric.mod.json`'da yok.
    Kullanıcı gerçek oyunda `KONTROL.md`'ye göre denedi ve onay verdi → `v0.1.0` etiketi + GitHub release yapıldı
    (2026-12-10, depo gizli; release'teki jar'ın SHA-256'sı `dist/` ile aynı).
-9. **Modrinth hazırlığı.** Kullanıcı modu gerçek oyununda deneyip onay verdikten **sonra** yapılır.
+9. ✅ **Modrinth hazırlığı** (2026-12-10): `modrinth/` (aciklama.md, ozet.txt, degisiklik-notu-0.1.0.md, galeri/, FORM.md,
+   KURALLAR.md, KAYNAK-KODU.md). **Önemli:** Modrinth'in yapay zekâ kuralı (§6) nedeniyle simge sayfada kullanılamaz ve
+   herkese açık yayın büyük olasılıkla kabul edilmez; seçenekler KURALLAR.md'de. Yükleme ve görünürlük kararı kullanıcıda.
+   Özgün plan:
    - `modrinth/` klasörüne:
      - Açıklama, Türkçe + İngilizce. Inventory HUD+ adı ve yazıları kullanılmaz.
      - Kısa özet.
