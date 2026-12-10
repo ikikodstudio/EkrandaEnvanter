@@ -97,8 +97,9 @@ public final class LayoutScreen extends ModScreen {
         return null;
     }
 
+    /** Panel önceliklidir: üst düğmelerin altında kalan panel de tutulabilir (çıkış için Esc her zaman var). */
     @Override
-    protected boolean onMouseDown(double x, double y, int button) {
+    protected boolean onMouseDownBeforeWidgets(double x, double y, int button) {
         if (button != 0) return false;
         HudRenderer.Rect r = topmostAt(EkrandaEnvanter.HUD.lastRects(), x, y);
         if (r == null) return false;

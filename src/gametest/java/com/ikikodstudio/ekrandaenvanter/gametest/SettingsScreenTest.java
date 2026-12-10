@@ -114,6 +114,26 @@ public final class SettingsScreenTest implements FabricClientGameTest {
         check(moved.x() == inv.x() + dx && moved.y() == inv.y() + dy,
                 "envanter " + dx + "," + dy + " taşınmalıydı: önce " + inv + ", sonra " + moved);
 
+        // Düğmenin altında kalan panel önceliklidir: envanteri "Varsayılana dön" düğmesinin üstüne bırak,
+        // sonra tam o noktadan tutup aşağı çek → panel taşınmalı, düğmeye basılmamalı (konumlar sıfırlanmamalı)
+        AbstractWidget resetButton = findWidget(context, LayoutScreen.KEY + "reset");
+        double bx = resetButton.getX() + resetButton.getWidth() / 2.0;
+        double by = resetButton.getY() + resetButton.getHeight() / 2.0;
+        drag(context, moved.x() + moved.width() / 2.0, moved.y() + moved.height() / 2.0,
+                (int) (bx - (moved.x() + moved.width() / 2.0)), (int) (by - (moved.y() + moved.height() / 2.0)));
+        HudRenderer.Rect underButton = rect(context, PanelId.INVENTORY);
+        check(underButton.contains(bx, by), "envanter düğmenin altına bırakılmış olmalı: " + underButton);
+        drag(context, bx, by, 0, 100);
+        HudRenderer.Rect pulled = rect(context, PanelId.INVENTORY);
+        check(pulled.x() == underButton.x() && pulled.y() == underButton.y() + 100,
+                "düğmenin altındaki panel tutulabilmeli: önce " + underButton + ", sonra " + pulled);
+        check(context.computeOnClient(mc -> McCompat.screen(mc) instanceof LayoutScreen),
+                "düğmeye basılmamalı, düzenleyici açık kalmalı");
+        // Testin geri kalanı için envanteri yine sağ üste koy
+        drag(context, pulled.x() + pulled.width() / 2.0, pulled.y() + pulled.height() / 2.0,
+                moved.x() - pulled.x(), moved.y() - pulled.y());
+        check(rect(context, PanelId.INVENTORY).equals(moved), "envanter sağ üste geri konmalı");
+
         // Ekran dışına çıkamaz: ok sayacını ekranın çok dışına (sol alt) sürükle → köşeye yapışır
         HudRenderer.Rect arrows = rect(context, PanelId.ARROWS);
         drag(context, arrows.x() + 4, arrows.y() + 4, -400, 400);

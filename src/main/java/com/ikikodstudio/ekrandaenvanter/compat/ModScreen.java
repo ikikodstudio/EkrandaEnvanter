@@ -22,6 +22,11 @@ public abstract class ModScreen extends Screen {
     /** Düğmelerin üstüne çizilenler (başlık, çerçeveler…). */
     protected void draw(Canvas canvas, int mouseX, int mouseY) {}
 
+    /** Düğmelerden ÖNCE sorulan tıklama (ör. düğmenin altında kalan panel tutulabilsin). İşlendiyse true. */
+    protected boolean onMouseDownBeforeWidgets(double x, double y, int button) {
+        return false;
+    }
+
     /** Düğmelere denk gelmeyen tıklama. İşlendiyse true. */
     protected boolean onMouseDown(double x, double y, int button) {
         return false;
@@ -49,6 +54,7 @@ public abstract class ModScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (onMouseDownBeforeWidgets(event.x(), event.y(), event.button())) return true;
         if (super.mouseClicked(event, doubleClick)) return true;
         return onMouseDown(event.x(), event.y(), event.button());
     }
