@@ -302,8 +302,8 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
    Simge: 3 seçenek `docs/simge-secenekleri/` (üretici: `scripts/simge-ciz.py`, özgün piksel çizim).
    Simge: kullanıcı **2. seçeneği** seçti (manzara üstünde 9×3 envanter + nişangâh) → `assets/ekrandaenvanter/icon.png`.
    Kaynak kodu / ana sayfa bağlantıları 9. adımda (Modrinth) kararlaştırılacak; şimdilik `fabric.mod.json`'da yok.
-   **Bekleyen (kullanıcı onayı):** kullanıcı gerçek oyunda `KONTROL.md`'ye göre dener → `v0.1.0` etiketi + GitHub release.
-   Jar başka yerde paylaşılmaz.
+   Kullanıcı gerçek oyunda `KONTROL.md`'ye göre denedi ve onay verdi → `v0.1.0` etiketi + GitHub release yapıldı
+   (2026-12-10, depo gizli; release'teki jar'ın SHA-256'sı `dist/` ile aynı).
 9. **Modrinth hazırlığı.** Kullanıcı modu gerçek oyununda deneyip onay verdikten **sonra** yapılır.
    - `modrinth/` klasörüne:
      - Açıklama, Türkçe + İngilizce. Inventory HUD+ adı ve yazıları kullanılmaz.

@@ -84,7 +84,10 @@ Jar: `dist/ekrandaenvanter-0.1.0+mc26.2.jar`
 
 ## 10. Sonuç
 - [x] Simge seçildi (2. seçenek)
-- [ ] Simge oyunda doğru görünüyor (Mod Menu kuruluysa mod listesinde)
-- [ ] Yukarıdaki maddeler tamam; v0.1.0 yayımına onay veriyorum
+- [x] Simge oyunda doğru görünüyor (Mod Menu kuruluysa mod listesinde)
+- [x] Yukarıdaki maddeler tamam; v0.1.0 yayımına onay veriyorum
 
-Onayından sonra (sen söyleyince) yapılacaklar: `v0.1.0` etiketi ve GitHub release. Modrinth hazırlığı (9. adım) bundan sonra gelir; yüklemeyi sen yaparsın.
+**2026-12-10:** Kullanıcı bütün maddeleri gerçek oyunda (Modrinth App, 26.2 Fabric profili) denedi, sorun yok; yayına onay verdi.
+`v0.1.0` etiketi ve GitHub release oluşturuldu (depo gizli). Release'teki jar geri indirildi, SHA-256 `dist/` ile aynı:
+`cb7c920cd021380fbeb9973d049d8882ebc09e03310a2f9567bc77bcba31d56d`.
+Sıradaki: Modrinth hazırlığı (9. adım); yüklemeyi kullanıcı yapar.
