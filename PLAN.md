@@ -300,8 +300,10 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 7. ✅ Ayar ekranı (K; arka plan koyuluğu dahil) + yerleşim düzenleyici (sürükle-bırak, varsayılana dön).
 8. ✅ README (TR + EN, `docs/ekran-goruntuleri/`), `CHANGELOG.md`, elle kontrol listesi `KONTROL.md`, jar `dist/` klasöründe.
    Simge: 3 seçenek `docs/simge-secenekleri/` (üretici: `scripts/simge-ciz.py`, özgün piksel çizim).
-   **Bekleyen (kullanıcı onayı):** simge seçimi → `assets/ekrandaenvanter/icon.png` + `fabric.mod.json` "icon";
-   kullanıcı gerçek oyunda dener → `v0.1.0` etiketi + GitHub release. Jar başka yerde paylaşılmaz.
+   Simge: kullanıcı **2. seçeneği** seçti (manzara üstünde 9×3 envanter + nişangâh) → `assets/ekrandaenvanter/icon.png`.
+   Kaynak kodu / ana sayfa bağlantıları 9. adımda (Modrinth) kararlaştırılacak; şimdilik `fabric.mod.json`'da yok.
+   **Bekleyen (kullanıcı onayı):** kullanıcı gerçek oyunda `KONTROL.md`'ye göre dener → `v0.1.0` etiketi + GitHub release.
+   Jar başka yerde paylaşılmaz.
 9. **Modrinth hazırlığı.** Kullanıcı modu gerçek oyununda deneyip onay verdikten **sonra** yapılır.
    - `modrinth/` klasörüne:
      - Açıklama, Türkçe + İngilizce. Inventory HUD+ adı ve yazıları kullanılmaz.

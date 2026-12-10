@@ -83,8 +83,8 @@ Jar: `dist/ekrandaenvanter-0.1.0+mc26.2.jar`
       kameranın önünden geçer; bu oyunun kendi davranışıdır, modla ilgisi yoktur.
 
 ## 10. Sonuç
-- [ ] Simge seçildi (`docs/simge-secenekleri/`)
+- [x] Simge seçildi (2. seçenek)
+- [ ] Simge oyunda doğru görünüyor (Mod Menu kuruluysa mod listesinde)
 - [ ] Yukarıdaki maddeler tamam; v0.1.0 yayımına onay veriyorum
 
-Onayından sonra (sen söyleyince) yapılacaklar: seçilen simgenin jar'a eklenmesi, jar'ın yeniden derlenmesi,
-`v0.1.0` etiketi ve GitHub release. Modrinth hazırlığı (9. adım) bundan sonra gelir; yüklemeyi sen yaparsın.
+Onayından sonra (sen söyleyince) yapılacaklar: `v0.1.0` etiketi ve GitHub release. Modrinth hazırlığı (9. adım) bundan sonra gelir; yüklemeyi sen yaparsın.

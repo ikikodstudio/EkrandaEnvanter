@@ -6,6 +6,7 @@
   "description": "Envanterini, zırh dayanıklılığını, iksir etkilerini ve ok sayını ekranda gösterir.",
   "authors": ["ikikodstudio"],
   "license": "MIT",
+  "icon": "assets/ekrandaenvanter/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
