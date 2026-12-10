@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.world.effect.MobEffects;
 
 /**
  * Geçici bir test dünyası kurar, senaryoları sırayla hazırlar ve panellerin ekran görüntüsünü alır.
@@ -111,10 +112,11 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
     // ---- 5. adım: iksir etkileri ----
 
     private static void effectScenarios(ClientGameTestContext context, TestServerContext server) {
-        server.runCommand("effect give @a minecraft:speed 125 1");          // Hız II, 2:05
-        server.runCommand("effect give @a minecraft:strength 45");          // Güç, 0:45
-        server.runCommand("effect give @a minecraft:night_vision infinite"); // sonsuz → ∞
-        server.runCommand("effect give @a minecraft:regeneration 8 2");     // son 10 sn → kırmızı
+        // Parçacıksız: oyuncunun kendi efekt parçacıkları kameranın önünde dev halkalar çizer (bkz. TestEffects)
+        TestEffects.give(server, MobEffects.SPEED, 125, 1);         // Hız II, 2:05
+        TestEffects.give(server, MobEffects.STRENGTH, 45, 0);       // Güç, 0:45
+        TestEffects.give(server, MobEffects.NIGHT_VISION, -1, 0);   // sonsuz → ∞
+        TestEffects.give(server, MobEffects.REGENERATION, 8, 2);    // son 10 sn → kırmızı
         context.waitTicks(5);
         check(context.computeOnClient(mc -> mc.player.getActiveEffects().size()) == 4, "4 efekt aktif olmalı");
         screenshot(context, "iksir-etkileri");
@@ -166,8 +168,8 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
         equip(server, "armor.chest", "minecraft:diamond_chestplate");
         equip(server, "armor.legs", "minecraft:golden_leggings[minecraft:damage=60]");
         equip(server, "armor.feet", "minecraft:leather_boots[minecraft:damage=10]");
-        server.runCommand("effect give @a minecraft:speed 125 1");
-        server.runCommand("effect give @a minecraft:strength 45");
+        TestEffects.give(server, MobEffects.SPEED, 125, 1);
+        TestEffects.give(server, MobEffects.STRENGTH, 45, 0);
         context.waitTicks(5);
         screenshot(context, "hepsi-birlikte");
     }

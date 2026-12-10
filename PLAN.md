@@ -260,6 +260,11 @@ dizinidir (git'e girmez). Oyun dosyaları Gradle önbelleğine (`~/.gradle`) ine
   - Test penceresi 854×480 boyutunda (otomatik GUI ölçeği 2, arayüz alanı 427×240 ≈ 1920×1080 + ölçek 4).
     `TestScreenshotOptions.withSize()` kullanılmaz: dünyayı büyütür ama arayüzü yeniden yerleştirmez.
   - EULA kullanıcı adına kabul edilmez (`eula = false`); tek oyunculu testte gerekmez.
+  - Testlerde efektler **parçacıksız** verilir (`TestEffects`). Vanilyada oyuncunun kendi efekt parçacıkları birinci
+    şahısta kameranın önünden geçer ve ekranda dev, tek renkli halkalar olarak görünür (ör. Güç = altın sarısı).
+    `/effect give … true` simgeyi de gizlediği için efekt kodla verilir.
+  - `HudLeakTest`: paneller açık ve kapalı iki görüntü (her yapılandırmada 30 kare) karşılaştırılır;
+    panel alanı dışındaki her fark testi düşürür.
 
 **v0.1 elle kontrol listesi:** paneller doğru çiziliyor; tuşlar çalışıyor; sürükle-bırak ve kayıt çalışıyor;
 eşik altında yanıp sönüyor; yay/arbalet ok sayısı doğru; etki süreleri geri sayıyor; Türkçe ve İngilizce metinler tam;
