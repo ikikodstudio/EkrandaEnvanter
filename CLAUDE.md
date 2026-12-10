@@ -4,7 +4,7 @@
 
 ## Kimlik (değişmez)
 - Ad: Ekranda Envanter · Mod kimliği: `ekrandaenvanter` · Paket: `com.ikikodstudio.ekrandaenvanter`
-- Depo: `ikikodstudio/EkrandaEnvanter` (GİZLİ) · Lisans: MIT
+- Depo: `ikikodstudio/EkrandaEnvanter` (HERKESE AÇIK, 2026-12-10'dan beri) · Lisans: MIT
 - Kullanıcıyla Türkçe konuş.
 
 ## Kesin kurallar
@@ -26,6 +26,9 @@
 8. **Ekran görüntüsü:** panelleri görmek için ekran görüntüsü gerekecekse o adıma gelmeden önce kullanıcıya haber ver
    (VS Code'a Ekran Kaydı/Erişilebilirlik izni vermesi ve ekranı açık tutması gerekebilir).
 9. **Modrinth:** yüklemeyi kullanıcı elle yapar. Modrinth hesabına, şifresine ya da API anahtarına erişmeye çalışma.
+10. **Depo dosyalarına mutlak yol yazma.** Kullanıcı klasörü yolu (macOS, Linux ya da Windows ev klasörü), kullanıcı adı,
+    gerçek ad, e-posta, token/anahtar/şifre depoya girmez. Depo köküne göreli yol (`dist/…`) ya da `~/…` kullan.
+    `./test.sh` bunu denetler (`kisisel_yol_denetimi`). Depo herkese açık yayımlanır.
 
 ## Çoklu sürüm (Stonecutter)
 - Düğümler `<mc>-fabric` adlı (`26.2-fabric`); tüm sürüm özellikleri tek dosyada: `stonecutter.properties.toml`.

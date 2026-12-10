@@ -50,12 +50,26 @@ Arka plan koyuluğu %50:
 Ayarlar oyunun `config/ekrandaenvanter.json` dosyasına yazılır. Paneller ekranın en yakın köşesine ya da kenarına
 göre konumlanır, bu yüzden pencere boyutu ya da GUI ölçeği değişince yerlerini korur.
 
+## İndirme
+
+**[v0.1.0 sürümü (GitHub Releases)](https://github.com/ikikodstudio/EkrandaEnvanter/releases/tag/v0.1.0)**: `ekrandaenvanter-0.1.0+mc26.2.jar`
+([doğrudan indir](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.1.0/ekrandaenvanter-0.1.0+mc26.2.jar))
+
+SHA-256: `cb7c920cd021380fbeb9973d049d8882ebc09e03310a2f9567bc77bcba31d56d`
+
 ## Kurulum
 
+**Fabric başlatıcısıyla (resmî Minecraft başlatıcısı):**
 1. [Fabric Loader](https://fabricmc.net/use/installer/) kur (Minecraft 26.2 için, 0.18.4 ya da daha yenisi).
 2. [Fabric API](https://modrinth.com/mod/fabric-api)'nin 26.2 sürümünü `mods` klasörüne koy.
-3. `ekrandaenvanter-0.1.0+mc26.2.jar` dosyasını `mods` klasörüne koy.
+3. İndirdiğin `ekrandaenvanter-0.1.0+mc26.2.jar` dosyasını `mods` klasörüne koy.
 4. Oyunu Fabric profiliyle başlat.
+
+**Modrinth App ile:**
+1. Minecraft 26.2 ve Fabric yükleyicili bir profil (instance) oluştur ya da var olanı aç.
+2. Fabric API'yi Modrinth App'in içerik aramasından bu profile ekle.
+3. Profilin içerik (Content) bölümünde **Add content** düğmesinin yanındaki menüden **Add from file** (dosyadan ekle) seç ve indirdiğin jar'ı göster.
+4. Profili başlat.
 
 Mod yalnızca istemcide çalışır. Sunucuya kurulması gerekmez, çok oyunculu sunucularda da kullanılabilir;
 sunucuya hiçbir şey göndermez ve yalnızca senin kendi envanterini gösterir.
@@ -82,3 +96,7 @@ Java 25 gerekir. Ayrıntılı plan: [PLAN.md](PLAN.md) · Değişiklikler: [CHAN
 ## Lisans
 
 MIT, bkz. [LICENSE](LICENSE). Bu mod Mojang Studios ya da Microsoft ile bağlantılı değildir.
+
+## Yapay zekâ notu
+
+Bu mod Claude Code (yapay zekâ) yardımıyla yapıldı; fikir, tasarım ve testler bana ait.

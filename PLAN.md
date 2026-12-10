@@ -1,7 +1,7 @@
 # Ekranda Envanter — Plan
 
 İstemci tarafı Fabric HUD modu. Mod kimliği: `ekrandaenvanter` (değişmez).
-Depo: `ikikodstudio/EkrandaEnvanter` (gizli), MIT lisans.
+Depo: `ikikodstudio/EkrandaEnvanter` (başta gizliydi; 2026-12-10'dan beri herkese açık), MIT lisans.
 Bilgiler 2026-12-09 tarihinde resmi kaynaklardan alındı (kaynaklar en altta).
 
 ---
@@ -306,7 +306,13 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
    (2026-12-10, depo gizli; release'teki jar'ın SHA-256'sı `dist/` ile aynı).
 9. ✅ **Modrinth hazırlığı** (2026-12-10): `modrinth/` (aciklama.md, ozet.txt, degisiklik-notu-0.1.0.md, galeri/, FORM.md,
    KURALLAR.md, KAYNAK-KODU.md). **Önemli:** Modrinth'in yapay zekâ kuralı (§6) nedeniyle simge sayfada kullanılamaz ve
-   herkese açık yayın büyük olasılıkla kabul edilmez; seçenekler KURALLAR.md'de. Yükleme ve görünürlük kararı kullanıcıda.
+   herkese açık yayın büyük olasılıkla kabul edilmez; seçenekler KURALLAR.md'de.
+   **Karar (2026-12-10):** Modrinth'e şimdilik yüklenmiyor (`modrinth/DURUM.md`). Depo GitHub'da herkese açık yapıldı;
+   dağıtım GitHub Releases'ten. Açmadan önce bütün geçmiş kişisel/gizli bilgi için tarandı; bulunan tek kullanıcı
+   klasörü yolu (9. adım commit'i) kullanıcı onayıyla o tek commit yeniden yazılarak temizlendi. `./test.sh` artık
+   depo dosyalarında kişisel yol denetimi yapıyor.
+   **v0.2'ye not:** `fabric.mod.json`'a `"contact": {"sources": "https://github.com/ikikodstudio/EkrandaEnvanter",
+   "issues": "https://github.com/ikikodstudio/EkrandaEnvanter/issues"}` eklenecek. v0.1.0 jar'ı değiştirilmez.
    Özgün plan:
    - `modrinth/` klasörüne:
      - Açıklama, Türkçe + İngilizce. Inventory HUD+ adı ve yazıları kullanılmaz.

@@ -37,10 +37,55 @@ sabit_metin_denetimi() {
     echo "   tamam"
 }
 
+kisisel_yol_denetimi() {
+    echo "==> Depo dosyalarında kişisel yol var mı? (mutlak kullanıcı klasörü yolu, kullanıcı adı, ev klasörü)"
+    # Git'e girecek bütün metin dosyaları (izlenen + yeni, .gitignore dışı). "~/..." serbesttir (kullanıcı adı içermez).
+    python3 -I - "$(id -un)" "$HOME" <<'PY'
+import re, subprocess, sys
+kullanici, ev = sys.argv[1], sys.argv[2]
+# Desenler parça parça yazılır ki bu betik kendini yakalamasın
+desenler = [
+    ("macOS kullanıcı klasörü", re.compile("/" + "Users/[^/\\s`'\")]+")),
+    ("Linux ev klasörü", re.compile("/" + "home/[a-z_][a-z0-9_-]*")),
+    ("Windows kullanıcı klasörü", re.compile("[A-Za-z]:\\\\" + "Users\\\\", re.I)),
+]
+sabitler = [("ev klasörü", ev)] if len(ev) > 1 else []
+if len(kullanici) >= 4:
+    sabitler.append(("kullanıcı adı", kullanici))
+hata = 0
+sys.stdout.reconfigure(line_buffering=True)
+dosyalar = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                          capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+if len(dosyalar) < 10:
+    print("   HATA: dosya listesi alınamadı", file=sys.stderr)
+    sys.exit(1)
+for yol in dosyalar:
+    if not yol:
+        continue
+    try:
+        veri = open(yol, "rb").read()
+    except OSError:
+        continue  # silinmiş ama henüz commit edilmemiş dosya
+    if b"\0" in veri[:8000]:
+        continue  # ikili dosya (png, jar)
+    metin = veri.decode("utf-8", "replace")
+    for no, satir in enumerate(metin.splitlines(), 1):
+        bulunan = [ad for ad, d in desenler if d.search(satir)] + [ad for ad, v in sabitler if v in satir]
+        for ad in bulunan:
+            print(f"   {yol}:{no}: {ad}")
+            hata += 1
+if hata:
+    print("   HATA: depo dosyalarına mutlak/kişisel yol yazma; depo köküne göreli yol ya da ~/ kullan.", file=sys.stderr)
+    sys.exit(1)
+print("   tamam")
+PY
+}
+
 case "$kip" in
     check)
         dil_denetimi
         sabit_metin_denetimi
+        kisisel_yol_denetimi
         echo "==> JUnit testleri ve derleme ($dugum)"
         ./gradlew ":$dugum:test" ":$dugum:build" ":$dugum:compileGametestJava"
         echo "==> Test özeti"

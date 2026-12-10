@@ -53,12 +53,26 @@ Background opacity at 50%:
 Settings are saved to the game's `config/ekrandaenvanter.json`. Panels are positioned relative to the nearest
 corner or edge of the screen, so they stay in place when the window size or GUI scale changes.
 
+## Download
+
+**[Release v0.1.0 (GitHub Releases)](https://github.com/ikikodstudio/EkrandaEnvanter/releases/tag/v0.1.0)**: `ekrandaenvanter-0.1.0+mc26.2.jar`
+([direct download](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.1.0/ekrandaenvanter-0.1.0+mc26.2.jar))
+
+SHA-256: `cb7c920cd021380fbeb9973d049d8882ebc09e03310a2f9567bc77bcba31d56d`
+
 ## Installation
 
+**With the Fabric installer (official Minecraft launcher):**
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.2 (0.18.4 or newer).
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 into your `mods` folder.
-3. Put `ekrandaenvanter-0.1.0+mc26.2.jar` into your `mods` folder.
+3. Put the downloaded `ekrandaenvanter-0.1.0+mc26.2.jar` into your `mods` folder.
 4. Start the game with the Fabric profile.
+
+**With the Modrinth App:**
+1. Create or open an instance with Minecraft 26.2 and the Fabric loader.
+2. Add Fabric API to that instance from the Modrinth App's content search.
+3. In the instance's Content section, open the menu next to **Add content**, choose **Add from file** and select the downloaded jar.
+4. Launch the instance.
 
 The mod is client-side only. Servers do not need it and it works on multiplayer servers;
 it sends nothing to the server and only shows your own inventory.
@@ -85,3 +99,7 @@ Requires Java 25. Detailed plan (Turkish): [PLAN.md](PLAN.md) · Changes: [CHANG
 ## License
 
 MIT, see [LICENSE](LICENSE). This mod is not affiliated with Mojang Studios or Microsoft.
+
+## AI note
+
+This mod was made with the help of Claude Code (AI); the idea, design and testing are mine.
