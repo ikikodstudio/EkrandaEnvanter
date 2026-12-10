@@ -2,9 +2,9 @@ package com.ikikodstudio.ekrandaenvanter.core;
 
 /** Modun panelleri ve varsayılan konumları. {@link #key} ayar dosyasında ve dil anahtarlarında kullanılır. */
 public enum PanelId {
-    // Envanter: sağ kenar ortası. Sağ alt köşe olmaz: kısayol çubuğunun sağında 168 px'lik panele
-    // yer yok (1920×1080 + otomatik GUI ölçeğinde bile), açlık barı ve sohbetin üstüne biner.
-    INVENTORY("inventory", new PanelPosition(Anchor.MIDDLE_RIGHT, 4, 0)),
+    // Envanter: ekranın tam ortası, nişangâhın etrafında (ortadaki yuva nişangâhın altına denk gelir;
+    // nişangâh HUD sırasında panelden sonra çizilir, bkz. fabric/EkrandaEnvanterFabric)
+    INVENTORY("inventory", new PanelPosition(Anchor.CENTER, 0, 0)),
     // Dayanıklılık: sol kenar ortası (sohbet ve kısayol çubuğundan uzak)
     DURABILITY("durability", new PanelPosition(Anchor.MIDDLE_LEFT, 4, 0)),
     // İksir etkileri: sol üst köşe

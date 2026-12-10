@@ -175,16 +175,33 @@ EkrandaEnvanter/
 
 ## 5. v0.1 özellikleri ve tasarım
 
-Dört panel var. Her biri açılıp kapatılabilir ve sürükle-bırakla taşınabilir.
+Her panel açılıp kapatılabilir ve sürükle-bırakla taşınabilir (7. adım).
 Konumlar 3×3 ızgaradaki en yakın çapa noktasına (köşeler, kenar ortaları, merkez) göre uzaklık olarak saklanır.
 Böylece pencere boyutu ve GUI ölçeği değişince paneller ekran dışına kaymaz.
 
-| Panel | İçerik |
-|---|---|
-| **Envanter** | Ana envanterin 27 yuvası (9×3, kısayol çubuğu hariç); eşya ikonu, adet, oyunun kendi dayanıklılık çubuğu. Tuşla aç/kapat. |
-| **Dayanıklılık** | 4 zırh + ana el + yan el. Dayanıklılığı olan eşyada kalan değer yazar; renk yeşilden sarıya, oradan kırmızıya geçer. Kalan değer eşiğin (varsayılan **%10**) altına düşünce yuva kırmızı yanıp söner. Boş yuva çizilmez. |
-| **İksir etkileri** | Efekt ikonu, ad + seviye (oyunun kendi çevirisiyle), kalan süre `dd:ss`; sonsuz etkide `∞`. |
-| **Ok sayacı** | Yalnızca elde yay veya arbalet varken görünür. Silahın kullanabildiği tüm mermiler sayılır: envanter ve yan el, renkli/spektral oklar, arbaletteki havai fişek. Yaratıcı modda `∞` gösterir. |
+**Görünüm:** Paneller varsayılan olarak **arka plansız** ve yuva kutusuz çizilir; yalnızca ikonlar, sayılar ve yazılar görünür.
+Boş yuvalar çizilmez. Arka plan koyuluğu ayardan açılabilir (7. adım, varsayılan 0).
+
+**Varsayılan yerleşim** (kullanıcının oyunda kullandığı bir HUD modunun *yerleşim fikri* örnek alındı;
+kod ya da görsel kopyalanmadı):
+
+| Panel | Varsayılan konum | İçerik |
+|---|---|---|
+| **Envanter** | Ekranın tam ortası, nişangâhın etrafında | Ana envanterin 27 yuvası (9×3, kısayol çubuğu hariç): eşya ikonu, adet, oyunun kendi dayanıklılık çubuğu. Yuva aralığı 18 px, panel 160×52 (kısayol çubuğu 182 px). Nişangâh her zaman en üstte çizilir (bkz. not). Tuşla aç/kapat. |
+| **Zırh dayanıklılığı** (4. adım) | Kısayol çubuğunun iki yanı: solda miğfer + göğüslük, sağda pantolon + bot | Her parça için ikon + yüzde. Renk yüksekte yeşil, ortada sarı, düşükte kırmızı. Eşiğin (varsayılan **%10**) altında yanıp söner. Elde/yan elde dayanıklılığı olan eşya: öneri §5.1. |
+| **İksir etkileri** (5. adım) | Sol üst köşe | Efekt ikonu, ad + seviye (oyunun kendi çevirisiyle), kalan süre `dd:ss`; sonsuz etkide `∞`. |
+| **Ok sayacı** (6. adım) | Kısayol çubuğunun sol altı | Ok ikonu + sayı. Yalnızca elde yay/arbalet varken görünür. Silahın kullanabildiği tüm mermiler sayılır (envanter + yan el; renkli/spektral oklar, arbalette havai fişek). Yaratıcı modda `∞`. |
+| **Boş yuva sayacı** (6. adım, **yeni**) | Kısayol çubuğunun sağ altı | İkon + envanterdeki boş yuva sayısı (ana envanter + kısayol çubuğu, 36 yuva). |
+
+Not (nişangâh): Envanter paneli HUD sırasında nişangâhtan **önce** çizilir. Oyun nişangâhı ters renk karışımıyla
+üstüne çizdiği için ortadaki yuvada eşya olsa bile nişangâh görünür kalır ve 9×3 düzen bozulmaz.
+Görüntüde yetersiz kalırsa yedek çözüm: ortadaki yuvaya boşluk bırakmak.
+
+### 5.1 Eldeki eşyanın dayanıklılığı (öneri, 4. adımda kesinleşecek)
+Ana el ve yan eldeki eşya, dayanıklılığı varsa zırh gruplarının dış ucunda gösterilir:
+yan el sol grubun başında (oyunun yan el yuvası da solda), ana el sağ grubun sonunda.
+Dayanıklılığı olmayan eşya tutulurken o yer çizilmez.
+Ok sayacı ve boş yuva sayacı aynı yanlarda olduğu için 4. ve 6. adımlarda dikey sıralama birlikte ayarlanır.
 
 **Tuşlar** (vanilya "Kontroller" menüsünde, "Ekranda Envanter" kategorisinde, değiştirilebilir):
 - Envanter panelini aç/kapat: varsayılan **J**
@@ -194,13 +211,15 @@ Böylece pencere boyutu ve GUI ölçeği değişince paneller ekran dışına ka
 
 **Ayar ekranı** (Mod Menu gerekmez; tuşla açılır). Ayarlar az ve varsayılanları iyi:
 1. Envanter paneli: açık/kapalı (varsayılan açık; tuş da bunu değiştirir ve durum kaydedilir)
-2. Dayanıklılık paneli: açık/kapalı (açık)
+2. Zırh dayanıklılığı: açık/kapalı (açık)
 3. İksir paneli: açık/kapalı (açık)
 4. Ok sayacı: açık/kapalı (açık)
-5. Dayanıklılık uyarı eşiği: %1–%50 (10)
-6. HUD ölçeği: 0.5–2.0 (1.0)
-7. Oyunun kendi efekt simgelerini gizle (sağ üstteki vanilya göstergesi): açık/kapalı (varsayılan **kapalı**)
-8. Düğmeler: "Panelleri taşı" (yerleşim düzenleyiciyi açar), "Varsayılana dön", "Bitti"
+5. Boş yuva sayacı: açık/kapalı (açık)
+6. Dayanıklılık uyarı eşiği: %1–%50 (10)
+7. HUD ölçeği: 0.5–2.0 (1.0)
+8. Panel arka plan koyuluğu: %0–%100 (varsayılan **0** = arka plan yok)
+9. Oyunun kendi efekt simgelerini gizle (sağ üstteki vanilya göstergesi): açık/kapalı (varsayılan **kapalı**)
+10. Düğmeler: "Panelleri taşı" (yerleşim düzenleyiciyi açar), "Varsayılana dön", "Bitti"
 
 **Yerleşim düzenleyici:** tüm paneller örnek içerikle çerçeveli gösterilir. Fareyle sürüklenir ve ekran içine sıkıştırılır.
 Esc ya da "Bitti" ile kaydedilir.
@@ -252,11 +271,11 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 **v0.1 (26.2)**
 1. ✅ İskelet: Stonecutter + Loom + `26.2-fabric`. Boş mod derlenir, geliştirme istemcisi açılır, mod yüklenir.
 2. ✅ Ayar modeli + JSON, tuşlar, dil dosyaları, `compat/` çizim arayüzü.
-3. ✅ Envanter paneli (+ istemci oyun testi ve ekran görüntüleri).
-4. Dayanıklılık paneli + yanıp sönme.
+3. ✅ Envanter paneli (+ istemci oyun testi ve ekran görüntüleri). Yeni yerleşim: ekran ortası, arka plansız.
+4. Zırh dayanıklılığı (hotbar'ın iki yanı) + eldeki eşya + yanıp sönme.
 5. İksir etkileri paneli.
-6. Ok sayacı.
-7. Ayar ekranı + yerleşim düzenleyici.
+6. Ok sayacı + boş yuva sayacı (yeni).
+7. Ayar ekranı (arka plan koyuluğu dahil) + yerleşim düzenleyici (sürükle-bırak).
 8. İkon, README (TR + EN), kontrol listesi, jar `dist/` klasöründe. (`v0.1.0` etiketi/release yalnızca onayla.)
 9. **Modrinth hazırlığı.** Kullanıcı modu gerçek oyununda deneyip onay verdikten **sonra** yapılır.
    - `modrinth/` klasörüne:

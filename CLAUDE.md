@@ -55,6 +55,8 @@ Gradle 9.9.x · Loom 1.19.7 · Stonecutter 0.10.1 + loom-back-compat 0.4.3 · Fa
 ## Tasarım ilkeleri
 - Sade: az ayar, iyi varsayılanlar. Yeni ayar eklemeden önce kullanıcıya sor.
 - Varsayılan tuşlar J (envanter paneli) ve K (ayarlar). Yeni varsayılan tuş seçmeden önce `run/options.txt` ile vanilya çakışmasını kontrol et.
-- Panel konumu = en yakın köşe çapası + uzaklık; çizimde ekran içine sıkıştır.
+- Panel konumu = 3×3 ızgarada en yakın çapa + uzaklık; çizimde ekran içine sıkıştır.
+- Paneller varsayılan olarak arka plansız: yalnızca ikon/sayı/yazı, boş yuva çizilmez (arka plan koyuluğu ayarı varsayılan 0).
+- HUD öğesi vanilya nişangâhından ÖNCE kayıtlıdır; nişangâh her zaman panellerin üstünde kalmalı.
 - `core/` saf Java'dır (Minecraft importu yok) ve JUnit ile test edilir. Hesaplama mantığını oraya koy.
 - Kodda tanımlayıcılar İngilizce, yorumlar kısa ve Türkçe.
