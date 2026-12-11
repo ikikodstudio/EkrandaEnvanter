@@ -22,6 +22,7 @@ stonecutter {
         version("26.4-fabric", "26.4")
         version("26.3-fabric", "26.3")
         version("26.2-fabric", "26.2")
+        version("26.1-fabric", "26.1")
         vcsVersion = "26.2-fabric"
 
         // Yalnızca ./test.sh gametest-max sırasında: grubun en yüksek sürümünde deneme düğümü (build.gradle.kts'e bak)

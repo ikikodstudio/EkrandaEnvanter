@@ -347,6 +347,10 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
       Bulunan hata: yerleşim düzenleyici sol tuşu sabit `0` ile denetliyordu; SDL'de sol tuş `1` →
       `InputConstants.MOUSE_BUTTON_LEFT`.
     - ✅ 26.3: tek fark `InputConstants.Type.KEYSYM → KEYBOARD` (SDL'e geçiş 26.3'te).
+    - ✅ 26.1 (26.1–26.1.2): `Gui`/`Hud` ayrımı yok → `Gui.getMobEffectSprite`, `options.hideGui`,
+      `Minecraft.setScreen`/`screen`. Oyun testindeki sürüm farkları `gametest/compat/TestCompat` içinde
+      (bildirim/sohbet temizleme, parça bekleme: 26.1'de `getClientLevel()`, 1.21.x'te `getClientWorld()`).
+      26.1 jar'ı 26.1.2'de denendi (`gametest-max`).
 11. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
 
 ---

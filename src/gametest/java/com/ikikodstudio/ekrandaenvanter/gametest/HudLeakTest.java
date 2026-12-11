@@ -1,6 +1,7 @@
 package com.ikikodstudio.ekrandaenvanter.gametest;
 
 import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
+import com.ikikodstudio.ekrandaenvanter.gametest.compat.TestCompat;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
 import com.ikikodstudio.ekrandaenvanter.hud.HudRenderer;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -56,7 +57,7 @@ public final class HudLeakTest implements FabricClientGameTest {
             server.runCommand("time set noon");
             server.runCommand("weather clear");
             server.runCommand("gamemode survival @a");
-            world.getConnection().waitForChunksRender();
+            TestCompat.waitForChunksRender(world);
             setUp(server);
             // Elde yeni eşya → kısayol çubuğu üstünde adı ~2 sn görünüp söner; ölçüme karışmasın
             context.waitTicks(80);
@@ -105,10 +106,7 @@ public final class HudLeakTest implements FabricClientGameTest {
         for (int frame = 0; frame < FRAMES; frame++) {
             context.waitTick();
             // Gerçek zamanla kayan başarım bildirimleri ve sohbet iki kare arasında değişir; ölçümü bozmasın
-            context.runOnClient(mc -> {
-                mc.gui.toastManager().clear();
-                mc.gui.hud.getChat().clearMessages(false);
-            });
+            context.runOnClient(TestCompat::clearToastsAndChat);
             setPanels(context, config.panels());
             Path on = shot(context, config.name() + "-" + frame + "-acik");
             List<HudRenderer.Rect> rects = context.computeOnClient(mc -> EkrandaEnvanter.HUD.lastRects());

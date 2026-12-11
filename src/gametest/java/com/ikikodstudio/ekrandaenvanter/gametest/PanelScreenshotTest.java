@@ -1,6 +1,7 @@
 package com.ikikodstudio.ekrandaenvanter.gametest;
 
 import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
+import com.ikikodstudio.ekrandaenvanter.gametest.compat.TestCompat;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
 import com.ikikodstudio.ekrandaenvanter.hud.ArrowPanel;
 import com.ikikodstudio.ekrandaenvanter.hud.EmptySlotsPanel;
@@ -42,7 +43,7 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
             server.runCommand("time set noon");
             server.runCommand("weather clear");
             server.runCommand("gamemode survival @a");
-            world.getConnection().waitForChunksRender();
+            TestCompat.waitForChunksRender(world);
             context.waitTicks(20);
 
             inventoryScenarios(context, server);
@@ -202,10 +203,7 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
 
     /** Başarım bildirimleri ve sohbet satırları görüntüyü kapatmasın diye temizler, sonra çeker. */
     private static void screenshot(ClientGameTestContext context, String name) {
-        context.runOnClient(mc -> {
-            mc.gui.toastManager().clear();
-            mc.gui.hud.getChat().clearMessages(false);
-        });
+        context.runOnClient(TestCompat::clearToastsAndChat);
         context.waitTick();
         context.takeScreenshot(TestScreenshotOptions.of(String.format("%02d-%s", ++counter, name)).disableCounterPrefix());
     }

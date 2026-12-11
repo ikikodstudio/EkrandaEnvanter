@@ -4,7 +4,11 @@ import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+//? if >=26.2 {
 import net.minecraft.client.gui.Hud;
+//?} else {
+/*import net.minecraft.client.gui.Gui;
+*///?}
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -32,9 +36,14 @@ public final class McCompat {
         return Util.getMillis();
     }
 
-    /** Efektin 18×18 HUD simgesi (26.2: Hud.getMobEffectSprite; 1.21.x'te Gui sınıfındaydı). */
+    /** Efektin 18×18 HUD simgesi. */
     public static Identifier effectSprite(Holder<MobEffect> effect) {
+        // 26.2: HUD yöntemleri Gui'den ayrı Hud sınıfına taşındı
+        //? if >=26.2 {
         return Hud.getMobEffectSprite(effect);
+        //?} else {
+        /*return Gui.getMobEffectSprite(effect);
+        *///?}
     }
 
     /** Kalan süre ("1:23", sonsuzsa oyunun kendi "∞" çevirisi), sunucunun tik hızına göre. */
@@ -43,19 +52,34 @@ public final class McCompat {
         return MobEffectUtil.formatDuration(effect, 1.0f, tickRate);
     }
 
-    /** F1 ile arayüz gizlendi mi? (26.2: gui.hud.isHidden(); eski sürümlerde options.hideGui) */
+    /** F1 ile arayüz gizlendi mi? */
     public static boolean isHudHidden(Minecraft mc) {
+        // 26.2: gui.hud.isHidden() (önceden options.hideGui)
+        //? if >=26.2 {
         return mc.gui.hud.isHidden();
+        //?} else {
+        /*return mc.options.hideGui;
+        *///?}
     }
 
-    /** Ekran açar ya da (null ile) kapatır. 26.2: gui.setScreen (önceden Minecraft.setScreen). */
+    /** Ekran açar ya da (null ile) kapatır. */
     public static void setScreen(Minecraft mc, Screen screen) {
+        // 26.2: gui.setScreen (önceden Minecraft.setScreen)
+        //? if >=26.2 {
         mc.gui.setScreen(screen);
+        //?} else {
+        /*mc.setScreen(screen);
+        *///?}
     }
 
     /** Şu an açık ekran (yoksa null). */
     public static Screen screen(Minecraft mc) {
+        // 26.2: gui.screen() (önceden Minecraft.screen alanı)
+        //? if >=26.2 {
         return mc.gui.screen();
+        //?} else {
+        /*return mc.screen;
+        *///?}
     }
 
     private static KeyMapping.Category category;
