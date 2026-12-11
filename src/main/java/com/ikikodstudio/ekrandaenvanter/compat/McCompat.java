@@ -87,17 +87,21 @@ public final class McCompat {
         *///?}
     }
 
+    // 1.21.9: tuş kategorisi KeyMapping.Category nesnesi oldu (önceden düz dil anahtarı).
+    // Her iki biçimde de dil anahtarı "key.category.ekrandaenvanter.main".
+    //? if >=1.21.9 {
     private static KeyMapping.Category category;
+    //?} else {
+    /*private static final String category = "key.category." + EkrandaEnvanter.MOD_ID + ".main";
+    *///?}
 
-    /**
-     * Mod tuşu oluşturur. Ad = dil anahtarı ("key.ekrandaenvanter.…").
-     * 1.21.9+: KeyMapping.Category nesnesi (dil anahtarı "key.category.ekrandaenvanter.main");
-     * eski sürümlerde kategori düz metin anahtarıdır.
-     */
+    /** Mod tuşu oluşturur. Ad = dil anahtarı ("key.ekrandaenvanter.…"). */
     public static KeyMapping keyMapping(String name, int keyCode) {
+        //? if >=1.21.9 {
         if (category == null) {
             category = KeyMapping.Category.register(id("main"));
         }
+        //?}
         // 26.3: InputConstants.Type.KEYSYM → KEYBOARD (SDL'e geçiş)
         //? if >=26.3 {
         /*InputConstants.Type type = InputConstants.Type.KEYBOARD;
