@@ -37,6 +37,9 @@ public interface Canvas {
     /** Oyunun GUI atlasındaki bir sprite (ör. boş zırh yuvası silueti); argb ile renklendirilir/soldurulur. */
     void sprite(Identifier sprite, int x, int y, int w, int h, int argb);
 
+    /** Boş ekipman yuvasının oyundaki silueti (name: sword, helmet, chestplate, leggings, boots, shield). */
+    void slotSilhouette(String name, int x, int y, int size, int argb);
+
     /** Oyunun kendi efekt simgesi ({@code size}×{@code size}; HUD'da 18). */
     void effectIcon(Holder<MobEffect> effect, int x, int y, int size);
 

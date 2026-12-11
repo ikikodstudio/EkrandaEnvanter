@@ -50,7 +50,8 @@ Notlar:
 ### 2.2 Gruplar arasındaki önemli farklar
 
 **HUD'a çizim kaydı**
-- 1–2 (1.21–1.21.3): `HudRenderCallback(GuiGraphics, DeltaTracker)`.
+- 1–2 (1.21–1.21.3): `HudRenderCallback(GuiGraphics, DeltaTracker)` — ama her şeyden SONRA çalışır (nişangâhın
+  ve efekt simgelerinin üstüne). Bu yüzden v0.2'de küçük bir mixin kullanılır (`fabric/mixin/GuiMixin`, yalnızca bu jar'larda).
 - 3–4 (1.21.4–1.21.5): `HudLayerRegistrationCallback` (katmanlı; eski callback "deprecated").
 - 5–7 (1.21.6–1.21.11): `HudElementRegistry` + `HudElement.render(...)`. Fabric'in eski katman API'si kaldırıldı.
 - 8–10 (26.1–26.3): `HudElement.extractRenderState(GuiGraphicsExtractor, DeltaTracker)`.
@@ -365,6 +366,17 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
       `MOVEMENT_SPEED`/`DAMAGE_BOOST`, `getGuiScale()` double.
     - Test iyileştirmeleri: yanıp sönme kareleri artık evrenin başında çekiliyor (önceden 5 tik arayla çekilen iki kare
       de sönük çıkabiliyordu); oyun testinde `-Dfabric.noGui=true` (mod yüklenemezse hata penceresinde beklemesin).
+    - ✅ 1.21.2 (1.21.2–1.21.3) ve 1.21 (1.21–1.21.1): HUD için iki enjeksiyonlu mixin (`GuiMixin`): paneller
+      `renderCameraOverlays` dönüşünde (nişangâhtan hemen önce), vanilya efekt simgeleri ayara göre `renderEffects`
+      başında iptal. Mixin yalnızca 1.21.4 öncesi jar'larda listelenir (`ekrandaenvanter.mixins.json` şablon);
+      dağıtılan jar'da hedefler ara adlara çevrilmiş (`method_…`), refmap gerekmez. Boş yuva siluetleri 1.21.4 öncesi
+      blok atlasında (`item/empty_armor_slot_*`, `item/empty_slot_sword`) → `Canvas.slotSilhouette`. 1.21–1.21.1:
+      renk parametreli `blitSprite` yok (`setColor`), `Inventory.SELECTION_SIZE` özel.
+      **Test düzeneği** (`gametest/legacy/`, yalnızca 1.21.4 öncesi derlenir): oyunun kendi yolundan düz dünya kurar,
+      eşyaları komutla verir, J/K'yi klavye işleyicisine basar, görüntüyü oyunun çizim belleğinden alır,
+      sızıntı testini (`/tick freeze` ile durağan sahne) ve ayar ekranını ekran fare yöntemleriyle dener; aynı görüntü
+      adları, aynı `[sızıntı]` satırları. Ortak parçalar `gametest/TestItems` ve `gametest/LeakDiff`.
+      İki grubun jar'ı 1.21.3 ve 1.21.1'de de geçti (`gametest-max`).
 11. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
 
 ---

@@ -12,10 +12,16 @@ import net.minecraft.world.item.ItemStack;
 /*import net.minecraft.client.gui.GuiPipeline;
 *///?} else if >=1.21.6 {
 import net.minecraft.client.renderer.RenderPipelines;
-//?} else {
+//?} else if >=1.21.2 {
 /*import net.minecraft.client.renderer.RenderType;
 *///?}
 // Efekt simgesi: 26.2 Hud, 1.21.6 Gui (GUI atlası); öncesinde ayrı efekt atlası (Minecraft.getMobEffectTextures)
+// 1.21.4 öncesi: boş yuva siluetleri blok atlasında
+//? if <1.21.4 {
+/*import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.inventory.InventoryMenu;
+*///?}
+
 //? if >=26.2 {
 import net.minecraft.client.gui.Hud;
 //?} else if >=1.21.6 {
@@ -108,10 +114,36 @@ public final class GuiCanvas implements Canvas {
         /*g.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, w, h, argb);
         *///?} else if >=1.21.6 {
         g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h, argb);
-        //?} else {
+        //?} else if >=1.21.2 {
         /*g.blitSprite(RenderType::guiTextured, sprite, x, y, w, h, argb);
+        *///?} else {
+        /*// 1.21–1.21.1: renk parametresi yok, çizim rengi ayrıca verilir ve geri alınır
+        g.setColor((argb >> 16 & 0xFF) / 255f, (argb >> 8 & 0xFF) / 255f, (argb & 0xFF) / 255f, (argb >>> 24) / 255f);
+        g.blitSprite(sprite, x, y, w, h);
+        g.setColor(1f, 1f, 1f, 1f);
         *///?}
     }
+
+    @Override
+    public void slotSilhouette(String name, int x, int y, int size, int argb) {
+        // 1.21.4: siluetler GUI atlasına taşındı (container/slot/…); önceden blok atlasında (item/empty_…)
+        //? if >=1.21.4 {
+        sprite(Identifier.withDefaultNamespace("container/slot/" + name), x, y, size, size, argb);
+        //?} else if >=1.21.2 {
+        /*g.blitSprite(RenderType::guiTextured, legacySilhouette(name), x, y, size, size, argb);
+        *///?} else {
+        /*g.setColor((argb >> 16 & 0xFF) / 255f, (argb >> 8 & 0xFF) / 255f, (argb & 0xFF) / 255f, (argb >>> 24) / 255f);
+        g.blit(x, y, 0, size, size, legacySilhouette(name));
+        g.setColor(1f, 1f, 1f, 1f);
+        *///?}
+    }
+
+    //? if <1.21.4 {
+    /*private static TextureAtlasSprite legacySilhouette(String name) {
+        String path = name.equals("sword") ? "item/empty_slot_sword" : "item/empty_armor_slot_" + name;
+        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Identifier.withDefaultNamespace(path));
+    }
+    *///?}
 
     @Override
     public void effectIcon(Holder<MobEffect> effect, int x, int y, int size) {
@@ -119,8 +151,10 @@ public final class GuiCanvas implements Canvas {
         sprite(Hud.getMobEffectSprite(effect), x, y, size, size, 0xFFFFFFFF);
         //?} else if >=1.21.6 {
         /*sprite(Gui.getMobEffectSprite(effect), x, y, size, size, 0xFFFFFFFF);
-        *///?} else {
+        *///?} else if >=1.21.2 {
         /*g.blitSprite(RenderType::guiTextured, Minecraft.getInstance().getMobEffectTextures().get(effect), x, y, size, size);
+        *///?} else {
+        /*g.blit(x, y, 0, size, size, Minecraft.getInstance().getMobEffectTextures().get(effect));
         *///?}
     }
 

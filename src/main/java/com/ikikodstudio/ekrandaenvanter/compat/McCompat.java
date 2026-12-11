@@ -24,11 +24,6 @@ public final class McCompat {
         return Identifier.fromNamespaceAndPath(EkrandaEnvanter.MOD_ID, path);
     }
 
-    /** Oyunun kendi GUI sprite'ı (ör. "container/slot/helmet"). */
-    public static Identifier vanillaSprite(String path) {
-        return Identifier.withDefaultNamespace(path);
-    }
-
     /** Yanıp sönme zamanlaması için oyun saati (ms). */
     public static long millis() {
         return Util.getMillis();

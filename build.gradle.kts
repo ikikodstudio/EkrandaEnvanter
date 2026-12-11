@@ -64,6 +64,18 @@ fabricApi {
     }
 }
 
+// 1.21–1.21.3'te Fabric'in oyun testi API'si yok: yerine gametest/legacy düzeneği derlenir (ikisi birden derlenmez)
+val legacyGameTest = sc.current.parsed < "1.21.4"
+sourceSets.named("gametest") {
+    java {
+        if (legacyGameTest) {
+            exclude("**/gametest/*Test.java", "**/gametest/TestEffects.java", "**/gametest/compat/TestCompat.java")
+        } else {
+            exclude("**/gametest/legacy/**", "**/gametest/compat/LegacyCompat.java")
+        }
+    }
+}
+
 loom {
     fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json")
 
@@ -103,9 +115,21 @@ tasks {
             "minecraft" to nodeProp("mod.mc_compat"),
             "loader" to nodeProp("deps.fabric_loader_min"),
             "java" to requiredJava.majorVersion,
+            // Mixin yalnızca 1.21–1.21.3'te (fabric/mixin/GuiMixin); diğer sürümlerde liste boş
+            "mixins" to if (sc.current.parsed < "1.21.4") "\"GuiMixin\"" else "",
         )
         inputs.properties(props)
-        filesMatching("fabric.mod.json") { expand(props) }
+        filesMatching(listOf("fabric.mod.json", "ekrandaenvanter.mixins.json")) { expand(props) }
+    }
+
+    named<ProcessResources>("processGametestResources") {
+        val tests = listOf("HudLeakTest", "PanelScreenshotTest", "SettingsScreenTest")
+            .joinToString(", ") { "\"com.ikikodstudio.ekrandaenvanter.gametest.$it\"" }
+        val entrypoints = if (legacyGameTest)
+            "\"client\": [\"com.ikikodstudio.ekrandaenvanter.gametest.legacy.LegacyTestRunner\"]"
+        else "\"fabric-client-gametest\": [$tests]"
+        inputs.property("entrypoints", entrypoints)
+        filesMatching("fabric.mod.json") { expand("entrypoints" to entrypoints) }
     }
 
     test {

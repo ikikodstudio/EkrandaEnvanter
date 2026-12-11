@@ -8,6 +8,7 @@
   "license": "MIT",
   "icon": "assets/ekrandaenvanter/icon.png",
   "environment": "client",
+  "mixins": ["ekrandaenvanter.mixins.json"],
   "entrypoints": {
     "client": [
       "com.ikikodstudio.ekrandaenvanter.fabric.EkrandaEnvanterFabric"

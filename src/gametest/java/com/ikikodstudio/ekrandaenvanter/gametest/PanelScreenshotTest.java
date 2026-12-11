@@ -24,19 +24,6 @@ import net.minecraft.world.effect.MobEffects;
  * kendi boyutu (854×480, otomatik GUI ölçeği 2 → arayüz alanı 427×240 ≈ 1920×1080 + ölçek 4) kullanılır.
  */
 public final class PanelScreenshotTest implements FabricClientGameTest {
-    /** Ana envanter (inventory.0–26 = yuva 9–35). null = boş bırak; ortadaki yuva (13) dolu. */
-    private static final String[] INVENTORY = {
-        "minecraft:diamond 64", "minecraft:oak_log 32", "minecraft:iron_pickaxe[minecraft:damage=200]",
-        "minecraft:cooked_beef 12", "minecraft:arrow 48", "minecraft:torch 64", null,
-        "minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}]", "minecraft:ender_pearl 16",
-
-        "minecraft:cobblestone 64", "minecraft:golden_apple 3", "minecraft:bow", "minecraft:shield[minecraft:damage=120]",
-        "minecraft:redstone 30", null, "minecraft:bread 20", "minecraft:water_bucket", "minecraft:enchanted_golden_apple",
-
-        "minecraft:glass 64", null, "minecraft:lantern 8", "minecraft:spyglass", "minecraft:compass",
-        "minecraft:emerald 20", "minecraft:oak_planks 64", null, "minecraft:netherite_ingot 2",
-    };
-
     @Override
     public void runTest(ClientGameTestContext context) {
         switchLanguage(context, "tr_tr");
@@ -180,9 +167,9 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
     // ---- yardımcılar ----
 
     private static void fillInventory(TestServerContext server) {
-        for (int i = 0; i < INVENTORY.length; i++) {
-            if (INVENTORY[i] != null) {
-                server.runCommand("item replace entity @a inventory." + i + " with " + INVENTORY[i]);
+        for (int i = 0; i < TestItems.INVENTORY.length; i++) {
+            if (TestItems.INVENTORY[i] != null) {
+                server.runCommand("item replace entity @a inventory." + i + " with " + TestItems.INVENTORY[i]);
             }
         }
     }

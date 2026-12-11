@@ -14,8 +14,8 @@ import net.minecraft.world.item.ItemStack;
 public final class InventoryPanel implements HudPanel {
     static final int COLUMNS = 9;
     static final int ROWS = 3;
-    /** Kısayol çubuğundan sonraki ilk ana envanter yuvası. */
-    static final int FIRST_SLOT = Inventory.SELECTION_SIZE;
+    /** Kısayol çubuğundan sonraki ilk ana envanter yuvası (kısayol çubuğu 9 yuva; Inventory.SELECTION_SIZE 1.21.5 öncesi gizli). */
+    static final int FIRST_SLOT = 9;
 
     private final Size size = new Size(Style.span(COLUMNS), Style.span(ROWS));
     private Inventory inventory;

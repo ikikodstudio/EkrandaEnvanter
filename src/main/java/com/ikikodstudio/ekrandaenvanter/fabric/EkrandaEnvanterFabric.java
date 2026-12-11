@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 //?} else {
 /*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 *///?}
-// HUD kaydı: 1.21.6+ HudElementRegistry, 1.21.4–1.21.5 katmanlar, 1.21–1.21.3 HudRenderCallback
+// HUD kaydı: 1.21.6+ HudElementRegistry, 1.21.4–1.21.5 katmanlar, 1.21–1.21.3 mixin (fabric/mixin/GuiMixin)
 //? if >=1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -47,13 +47,14 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
         registerHud();
     }
 
-    private static void renderPanels(GuiGraphicsExtractor graphics) {
+    /** Panelleri çizer (1.21–1.21.3'te fabric/mixin/GuiMixin de çağırır). */
+    public static void renderPanels(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
     }
 
     /** "Oyunun kendi efekt simgelerini gizle" ayarı kapalıysa vanilya efekt göstergesi çizilir. */
-    private static boolean showVanillaEffects() {
+    public static boolean showVanillaEffects() {
         return !EkrandaEnvanter.settings().hideVanillaEffects;
     }
 
@@ -102,6 +103,9 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
                         if (showVanillaEffects()) vanilla.render(graphics, delta);
                     }));
         });
+        *///?} else {
+        /*// 1.21–1.21.3: Fabric'in HudRenderCallback'i her şeyden sonra çizer (nişangâhın üstüne);
+        // bu yüzden kayıt fabric/mixin/GuiMixin içinde (nişangâhtan önceki katman + efekt göstergesi)
         *///?}
     }
 }

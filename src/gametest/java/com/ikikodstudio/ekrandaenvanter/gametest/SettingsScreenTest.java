@@ -57,11 +57,8 @@ public final class SettingsScreenTest implements FabricClientGameTest {
 
     private static void setUp(TestServerContext server) {
         server.runCommand("clear @a");
-        String[] inventory = {"minecraft:diamond 64", "minecraft:oak_log 32", "minecraft:arrow 48", "minecraft:torch 64",
-                "minecraft:redstone 30", "minecraft:bread 20", "minecraft:emerald 20", "minecraft:glass 64",
-                "minecraft:golden_apple 3", "minecraft:cobblestone 64", "minecraft:compass"};
-        for (int i = 0; i < inventory.length; i++) {
-            server.runCommand("item replace entity @a inventory." + (i * 2 + 1) + " with " + inventory[i]);
+        for (int i = 0; i < TestItems.SETTINGS_INVENTORY.length; i++) {
+            server.runCommand("item replace entity @a inventory." + (i * 2 + 1) + " with " + TestItems.SETTINGS_INVENTORY[i]);
         }
         server.runCommand("item replace entity @a hotbar.0 with minecraft:bow[minecraft:damage=120]");
         server.runCommand("item replace entity @a weapon.offhand with minecraft:shield");

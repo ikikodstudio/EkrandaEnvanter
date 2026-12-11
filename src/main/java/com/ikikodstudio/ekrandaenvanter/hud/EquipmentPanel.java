@@ -9,7 +9,6 @@ import com.ikikodstudio.ekrandaenvanter.core.ModSettings;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
  * </ul>
  */
 public final class EquipmentPanel implements HudPanel {
-    private record Slot(EquipmentSlot slot, Identifier silhouette) {}
+    private record Slot(EquipmentSlot slot, String silhouette) {}
 
     private final PanelId id;
     private final boolean mirrored;
@@ -41,17 +40,17 @@ public final class EquipmentPanel implements HudPanel {
     /** Sol grup (yukarıdan aşağı): ana el, miğfer, göğüslük. */
     public static EquipmentPanel left() {
         return new EquipmentPanel(PanelId.EQUIPMENT_LEFT, true,
-                new Slot(EquipmentSlot.MAINHAND, McCompat.vanillaSprite("container/slot/sword")),
-                new Slot(EquipmentSlot.HEAD, McCompat.vanillaSprite("container/slot/helmet")),
-                new Slot(EquipmentSlot.CHEST, McCompat.vanillaSprite("container/slot/chestplate")));
+                new Slot(EquipmentSlot.MAINHAND, "sword"),
+                new Slot(EquipmentSlot.HEAD, "helmet"),
+                new Slot(EquipmentSlot.CHEST, "chestplate"));
     }
 
     /** Sağ grup (yukarıdan aşağı): yan el, pantolon, bot. */
     public static EquipmentPanel right() {
         return new EquipmentPanel(PanelId.EQUIPMENT_RIGHT, false,
-                new Slot(EquipmentSlot.OFFHAND, McCompat.vanillaSprite("container/slot/shield")),
-                new Slot(EquipmentSlot.LEGS, McCompat.vanillaSprite("container/slot/leggings")),
-                new Slot(EquipmentSlot.FEET, McCompat.vanillaSprite("container/slot/boots")));
+                new Slot(EquipmentSlot.OFFHAND, "shield"),
+                new Slot(EquipmentSlot.LEGS, "leggings"),
+                new Slot(EquipmentSlot.FEET, "boots"));
     }
 
     @Override
@@ -74,8 +73,8 @@ public final class EquipmentPanel implements HudPanel {
             int y = i * Style.ROW;
             ItemStack stack = player.getItemBySlot(slots[i].slot());
             if (stack.isEmpty()) {
-                c.sprite(slots[i].silhouette(), iconX + 1, y + 1, Style.ICON, Style.ICON, Style.SILHOUETTE_SHADOW);
-                c.sprite(slots[i].silhouette(), iconX, y, Style.ICON, Style.ICON, Style.SILHOUETTE);
+                c.slotSilhouette(slots[i].silhouette(), iconX + 1, y + 1, Style.ICON, Style.SILHOUETTE_SHADOW);
+                c.slotSilhouette(slots[i].silhouette(), iconX, y, Style.ICON, Style.SILHOUETTE);
                 continue;
             }
             Component value;

@@ -46,6 +46,8 @@
 - `./test.sh client` → geliştirme istemcisi (`run/`, `lang:tr_tr`)
 - `./test.sh gametest` → otomatik istemci testi; görüntüler `build/ekran-goruntuleri/` (ekran izni gerekmez).
   Görsel değişiklikten sonra çalıştır ve görüntülere bak. Yeni panel → `PanelScreenshotTest`'e senaryo ekle.
+  1.21–1.21.3'te Fabric oyun testi API'si yok: aynı senaryolar `gametest/legacy/` düzeneğinde (yeni senaryoyu oraya da ekle).
+- `./test.sh gametest-max <düğüm>` → grubun dağıtılacak jar'ı grubun en yüksek Minecraft sürümünde.
 - **`runDirectory = run/` yalnızca `client` çalıştırma ayarına verilir.** Oyun testi kendi klasörünü her seferinde
   siler; `runConfigs.all` ile `run/` verilirse `run/` silinir (bir kez oldu, bkz. build.gradle.kts).
 - Betikler Java 25'i `/usr/libexec/java_home -v 25` ya da `~/Library/Java/JavaVirtualMachines/jdk-25*` ile bulur.
