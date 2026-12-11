@@ -1,6 +1,6 @@
 # Değişiklikler / Changelog
 
-## 0.2.0 (henüz yayımlanmadı / not released yet) · Minecraft 1.21 – 26.4 · Fabric
+## 0.2.0 (2026-12-11) · Minecraft 1.21 – 26.4 · Fabric
 
 **Türkçe**
 - Artık Minecraft 1.21'den 26.4'e kadar bütün sürümlerde çalışır. Her sürüm grubu için ayrı dosya var; hangi sürüme
