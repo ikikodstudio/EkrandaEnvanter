@@ -21,7 +21,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.world.effect.MobEffects;
 
 /**
  * 7. adım: ayar ekranı (K) ve yerleşim düzenleyici, gerçek tuş ve fare girdisiyle.
@@ -70,8 +69,8 @@ public final class SettingsScreenTest implements FabricClientGameTest {
         server.runCommand("item replace entity @a armor.chest with minecraft:diamond_chestplate");
         server.runCommand("item replace entity @a armor.legs with minecraft:golden_leggings[minecraft:damage=60]");
         server.runCommand("item replace entity @a armor.feet with minecraft:leather_boots[minecraft:damage=10]");
-        TestEffects.give(server, MobEffects.SPEED, 600, 1);
-        TestEffects.give(server, MobEffects.STRENGTH, 600, 0);
+        TestEffects.give(server, TestCompat.SPEED, 600, 1);
+        TestEffects.give(server, TestCompat.STRENGTH, 600, 0);
     }
 
     // ---- (a) ayar ekranı ----

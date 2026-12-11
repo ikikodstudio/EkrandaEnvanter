@@ -3,10 +3,22 @@ package com.ikikodstudio.ekrandaenvanter.gametest.compat;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 
 /** Oyun testlerinde sürümden sürüme değişen küçük çağrılar (ana koddaki compat/ paketinin test karşılığı). */
 public final class TestCompat {
     private TestCompat() {}
+
+    // 1.21.5: Mojang adları MOVEMENT_SPEED → SPEED, DAMAGE_BOOST → STRENGTH
+    //? if >=1.21.5 {
+    public static final Holder<MobEffect> SPEED = MobEffects.SPEED;
+    public static final Holder<MobEffect> STRENGTH = MobEffects.STRENGTH;
+    //?} else {
+    /*public static final Holder<MobEffect> SPEED = MobEffects.MOVEMENT_SPEED;
+    public static final Holder<MobEffect> STRENGTH = MobEffects.DAMAGE_BOOST;
+    *///?}
 
     /** Başarım bildirimlerini ve sohbet satırlarını temizler (görüntüleri ve sızıntı ölçümünü bozmasınlar). */
     public static void clearToastsAndChat(Minecraft mc) {

@@ -4,13 +4,7 @@ import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-//? if >=26.2 {
-import net.minecraft.client.gui.Hud;
-//?} else {
-/*import net.minecraft.client.gui.Gui;
-*///?}
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 // 1.21.11: Util, net.minecraft → net.minecraft.util paketine taşındı
@@ -19,7 +13,6 @@ import net.minecraft.util.Util;
 //?} else {
 /*import net.minecraft.Util;
 *///?}
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 
@@ -39,16 +32,6 @@ public final class McCompat {
     /** Yanıp sönme zamanlaması için oyun saati (ms). */
     public static long millis() {
         return Util.getMillis();
-    }
-
-    /** Efektin 18×18 HUD simgesi. */
-    public static Identifier effectSprite(Holder<MobEffect> effect) {
-        // 26.2: HUD yöntemleri Gui'den ayrı Hud sınıfına taşındı
-        //? if >=26.2 {
-        return Hud.getMobEffectSprite(effect);
-        //?} else {
-        /*return Gui.getMobEffectSprite(effect);
-        *///?}
     }
 
     /** Kalan süre ("1:23", sonsuzsa oyunun kendi "∞" çevirisi), sunucunun tik hızına göre. */

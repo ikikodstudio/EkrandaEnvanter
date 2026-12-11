@@ -20,7 +20,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
-import net.minecraft.world.effect.MobEffects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -95,8 +94,8 @@ public final class HudLeakTest implements FabricClientGameTest {
         server.runCommand("item replace entity @a armor.chest with minecraft:diamond_chestplate");
         server.runCommand("item replace entity @a armor.legs with minecraft:golden_leggings[minecraft:damage=60]");
         server.runCommand("item replace entity @a armor.feet with minecraft:leather_boots[minecraft:damage=10]");
-        TestEffects.give(server, MobEffects.SPEED, 600, 1);    // parçacıksız (yukarıdaki açıklama)
-        TestEffects.give(server, MobEffects.STRENGTH, 600, 0);
+        TestEffects.give(server, TestCompat.SPEED, 600, 1);    // parçacıksız (yukarıdaki açıklama)
+        TestEffects.give(server, TestCompat.STRENGTH, 600, 0);
     }
 
     /** Bu yapılandırmada FRAMES kare dener; sızıntılı kare sayısını döndürür, ilk kanıtı failures'a ekler. */
@@ -110,7 +109,8 @@ public final class HudLeakTest implements FabricClientGameTest {
             setPanels(context, config.panels());
             Path on = shot(context, config.name() + "-" + frame + "-acik");
             List<HudRenderer.Rect> rects = context.computeOnClient(mc -> EkrandaEnvanter.HUD.lastRects());
-            int guiScale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
+            // getGuiScale(): 1.21.6+ int, öncesinde double; ikisinde de derlenen biçim
+            int guiScale = context.computeOnClient(mc -> (int) Math.round((double) mc.getWindow().getGuiScale()));
             // Açılan her panel gerçekten çizilmiş olmalı (ör. efekt simgesi gizliyse efekt paneli boş kalır, test anlamsızlaşır)
             if (rects.size() != config.panels().size()) {
                 throw new AssertionError(config.name() + ": " + config.panels().size() + " panel açık ama "

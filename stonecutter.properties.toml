@@ -8,6 +8,15 @@ mod.version = "0.1.0"
 deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.19.7"
 
+["1.21.4-fabric"]
+# 1.21.4 ve 1.21.5 tek jar: iki sürüme karşı derlenen sınıflar bayt bayt aynı, jar 1.21.5'te de oyun testinden geçti
+mod.mc_compat = ">=1.21.4 <=1.21.5"
+mod.mc_title = "1.21.4-1.21.5"
+deps.fabric_api = "0.119.4+1.21.4"
+deps.fabric_loader_min = "0.16.9"
+test.max_mc = "1.21.5"
+test.max_fabric_api = "0.128.2+1.21.5"
+
 ["1.21.6-fabric"]
 mod.mc_compat = ">=1.21.6 <=1.21.8"
 mod.mc_title = "1.21.6-1.21.8"

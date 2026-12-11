@@ -62,7 +62,7 @@ public final class EffectsPanel implements HudPanel {
         for (int i = 0; i < lines.size(); i++) {
             Line line = lines.get(i);
             int y = i * ROW;
-            c.sprite(McCompat.effectSprite(line.effect().getEffect()), 0, y, ICON, ICON, Style.WHITE);
+            c.effectIcon(line.effect().getEffect(), 0, y, ICON);
             c.text(line.name(), TEXT_X, y, Style.WHITE, true);
             c.text(line.time(), TEXT_X, y + 10, line.timeColor(), true);
         }

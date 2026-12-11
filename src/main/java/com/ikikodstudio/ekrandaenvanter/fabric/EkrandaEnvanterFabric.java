@@ -6,21 +6,28 @@ import com.ikikodstudio.ekrandaenvanter.compat.McCompat;
 import com.ikikodstudio.ekrandaenvanter.input.ModKeys;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+// 26.1: KeyMappingHelper (önceden KeyBindingHelper)
 //? if >=26.1 {
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 //?} else {
 /*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 *///?}
+// HUD kaydı: 1.21.6+ HudElementRegistry, 1.21.4–1.21.5 katmanlar, 1.21–1.21.3 HudRenderCallback
+//? if >=1.21.6 {
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+//?} else if >=1.21.4 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer;
+*///?}
 //? if >=26.4 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 *///?}
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 
 /** Fabric istemci giriş noktası. Yükleyiciye özel kod yalnızca bu pakette bulunur. */
 public final class EkrandaEnvanterFabric implements ClientModInitializer {
@@ -29,7 +36,6 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
         EkrandaEnvanter.init(FabricLoader.getInstance().getConfigDir());
 
         for (KeyMapping key : ModKeys.create()) {
-            // 26.1: KeyMappingHelper (önceden KeyBindingHelper)
             //? if >=26.1 {
             KeyMappingHelper.registerKeyMapping(key);
             //?} else {
@@ -38,17 +44,29 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
         }
         ClientTickEvents.END_CLIENT_TICK.register(ModKeys::tick);
 
-        // Nişangâhtan ÖNCE çizilir: oyun nişangâhı ters renkle panelin üstüne çizer, ortadaki yuva dolu olsa
-        // bile nişangâh görünür kalır.
+        registerHud();
+    }
+
+    private static void renderPanels(GuiGraphicsExtractor graphics) {
+        Minecraft mc = Minecraft.getInstance();
+        EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
+    }
+
+    /** "Oyunun kendi efekt simgelerini gizle" ayarı kapalıysa vanilya efekt göstergesi çizilir. */
+    private static boolean showVanillaEffects() {
+        return !EkrandaEnvanter.settings().hideVanillaEffects;
+    }
+
+    /**
+     * Paneller nişangâhtan ÖNCE çizilir: oyun nişangâhı ters renkle panelin üstüne çizer, ortadaki yuva dolu olsa
+     * bile nişangâh görünür kalır. Vanilya efekt göstergesi, ayara bağlı bir sarmalayıcıyla değiştirilir.
+     */
+    private static void registerHud() {
         //? if >=26.4 {
         /*// 26.4: HudElement.extractRenderState(GuiGraphicsExtractor) + ayrı update(DeltaTracker)
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"), graphics -> {
-            Minecraft mc = Minecraft.getInstance();
-            EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
-        });
-
-        // "Oyunun kendi efekt simgelerini gizle" ayarı: vanilya efekt öğesini ayara bağlı sarmalayıcıyla değiştir.
-        // update() her zaman iletilir (vanilya öğesinin iç durumu güncel kalsın), yalnızca çizim atlanır.
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"),
+                EkrandaEnvanterFabric::renderPanels);
+        // update() her zaman iletilir (vanilya öğesinin iç durumu güncel kalsın), yalnızca çizim atlanır
         HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> new HudElement() {
             @Override
             public void update(DeltaTracker delta) {
@@ -57,33 +75,32 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
 
             @Override
             public void extractRenderState(GuiGraphicsExtractor graphics) {
-                if (!EkrandaEnvanter.settings().hideVanillaEffects) vanilla.extractRenderState(graphics);
+                if (showVanillaEffects()) vanilla.extractRenderState(graphics);
             }
         });
         *///?} else if >=26.1 {
         // 26.1–26.3: HudElement.extractRenderState(GuiGraphicsExtractor, DeltaTracker)
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"), (graphics, delta) -> {
-            Minecraft mc = Minecraft.getInstance();
-            EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
-        });
-
-        // "Oyunun kendi efekt simgelerini gizle" ayarı: vanilya efekt öğesini ayara bağlı sarmalayıcıyla değiştir
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"),
+                (graphics, delta) -> renderPanels(graphics));
         HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> (graphics, delta) -> {
-            if (!EkrandaEnvanter.settings().hideVanillaEffects) {
-                vanilla.extractRenderState(graphics, delta);
-            }
+            if (showVanillaEffects()) vanilla.extractRenderState(graphics, delta);
         });
-        //?} else {
+        //?} else if >=1.21.6 {
         /*// 1.21.6–1.21.11: HudElement.render(GuiGraphics, DeltaTracker); efekt öğesinin adı STATUS_EFFECTS
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"), (graphics, delta) -> {
-            Minecraft mc = Minecraft.getInstance();
-            EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
-        });
-
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"),
+                (graphics, delta) -> renderPanels(graphics));
         HudElementRegistry.replaceElement(VanillaHudElements.STATUS_EFFECTS, vanilla -> (graphics, delta) -> {
-            if (!EkrandaEnvanter.settings().hideVanillaEffects) {
-                vanilla.render(graphics, delta);
-            }
+            if (showVanillaEffects()) vanilla.render(graphics, delta);
+        });
+        *///?} else if >=1.21.4 {
+        /*// 1.21.4–1.21.5: katmanlı HUD (HudLayerRegistrationCallback, IdentifiedLayer)
+        HudLayerRegistrationCallback.EVENT.register(layers -> {
+            layers.attachLayerBefore(IdentifiedLayer.CROSSHAIR, McCompat.id("panels"),
+                    (graphics, delta) -> renderPanels(graphics));
+            layers.replaceLayer(IdentifiedLayer.STATUS_EFFECTS, vanilla -> IdentifiedLayer.of(vanilla.id(),
+                    (graphics, delta) -> {
+                        if (showVanillaEffects()) vanilla.render(graphics, delta);
+                    }));
         });
         *///?}
     }

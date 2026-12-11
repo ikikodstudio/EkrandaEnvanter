@@ -2,14 +2,27 @@ package com.ikikodstudio.ekrandaenvanter.compat;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-//? if >=26.4 {
-/*import net.minecraft.client.gui.GuiPipeline;
-*///?} else {
-import net.minecraft.client.renderer.RenderPipelines;
-//?}
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
+// Doku çizim hattı: 26.4 GuiPipeline, 1.21.6 RenderPipelines, 1.21.2 RenderType işlevi
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else if >=1.21.6 {
+import net.minecraft.client.renderer.RenderPipelines;
+//?} else {
+/*import net.minecraft.client.renderer.RenderType;
+*///?}
+// Efekt simgesi: 26.2 Hud, 1.21.6 Gui (GUI atlası); öncesinde ayrı efekt atlası (Minecraft.getMobEffectTextures)
+//? if >=26.2 {
+import net.minecraft.client.gui.Hud;
+//?} else if >=1.21.6 {
+/*import net.minecraft.client.gui.Gui;
+*///?} else {
+/*import net.minecraft.client.Minecraft;
+*///?}
 
 /**
  * {@link Canvas} uygulaması: GuiGraphics sürüm farklarının tek yeri.
@@ -91,31 +104,60 @@ public final class GuiCanvas implements Canvas {
 
     @Override
     public void sprite(Identifier sprite, int x, int y, int w, int h, int argb) {
-        // 26.4: GUI çizim hatları GuiPipeline sınıfına taşındı
         //? if >=26.4 {
         /*g.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, w, h, argb);
-        *///?} else {
+        *///?} else if >=1.21.6 {
         g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h, argb);
-        //?}
+        //?} else {
+        /*g.blitSprite(RenderType::guiTextured, sprite, x, y, w, h, argb);
+        *///?}
     }
 
     @Override
+    public void effectIcon(Holder<MobEffect> effect, int x, int y, int size) {
+        //? if >=26.2 {
+        sprite(Hud.getMobEffectSprite(effect), x, y, size, size, 0xFFFFFFFF);
+        //?} else if >=1.21.6 {
+        /*sprite(Gui.getMobEffectSprite(effect), x, y, size, size, 0xFFFFFFFF);
+        *///?} else {
+        /*g.blitSprite(RenderType::guiTextured, Minecraft.getInstance().getMobEffectTextures().get(effect), x, y, size, size);
+        *///?}
+    }
+
+    // 1.21.6: pose() 2B Matrix3x2fStack oldu (önceden 3B PoseStack)
+    @Override
     public void push() {
+        //? if >=1.21.6 {
         g.pose().pushMatrix();
+        //?} else {
+        /*g.pose().pushPose();
+        *///?}
     }
 
     @Override
     public void translate(float x, float y) {
+        //? if >=1.21.6 {
         g.pose().translate(x, y);
+        //?} else {
+        /*g.pose().translate(x, y, 0f);
+        *///?}
     }
 
     @Override
     public void scale(float s) {
+        //? if >=1.21.6 {
         g.pose().scale(s, s);
+        //?} else {
+        /*g.pose().scale(s, s, 1f);
+        *///?}
     }
 
     @Override
     public void pop() {
+        //? if >=1.21.6 {
         g.pose().popMatrix();
+        //?} else {
+        /*g.pose().popPose();
+        *///?}
     }
 }

@@ -77,6 +77,10 @@ loom {
     runConfigs.named("client") {
         runDirectory = rootProject.file("run")
     }
+    // Oyun testinde mod yüklenemezse (ör. sürüm aralığı tutmuyor) Loader hata penceresi açıp beklemesin, çıksın
+    runConfigs.matching { it.name == "clientGameTest" }.configureEach {
+        vmArg("-Dfabric.noGui=true")
+    }
 }
 
 java {

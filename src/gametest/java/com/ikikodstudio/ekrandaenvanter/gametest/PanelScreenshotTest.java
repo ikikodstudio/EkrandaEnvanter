@@ -1,6 +1,8 @@
 package com.ikikodstudio.ekrandaenvanter.gametest;
 
 import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
+import com.ikikodstudio.ekrandaenvanter.compat.McCompat;
+import com.ikikodstudio.ekrandaenvanter.core.Blink;
 import com.ikikodstudio.ekrandaenvanter.gametest.compat.TestCompat;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
 import com.ikikodstudio.ekrandaenvanter.hud.ArrowPanel;
@@ -93,10 +95,10 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
         equip(server, "weapon.mainhand", "minecraft:diamond_sword[minecraft:damage=1100]");
         equip(server, "weapon.offhand", "minecraft:shield[minecraft:damage=100]");
         context.waitTicks(2);
-        // Yanıp sönme 250 ms yanık / 250 ms sönük: 5 tik (250 ms) arayla iki kare, ikisinden biri yanık anı
-        screenshot(context, "zirh-kirmizi-kare1");
-        context.waitTicks(5);
-        screenshot(context, "zirh-kirmizi-kare2");
+        // Yanıp sönme 250 ms yanık / 250 ms sönük. Kare 1 yanık evrenin, kare 2 sönük evrenin başında çekilir
+        // (önceden 5 tik arayla çekiliyordu; gerçek süre 250 ms tutmayınca iki kare de sönük çıkabiliyordu).
+        blinkScreenshot(context, "zirh-kirmizi-kare1", true);
+        blinkScreenshot(context, "zirh-kirmizi-kare2", false);
 
         // Elde blok (adet gösterilir), yan elde meşale
         equip(server, "weapon.mainhand", "minecraft:stone 64");
@@ -114,8 +116,8 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
 
     private static void effectScenarios(ClientGameTestContext context, TestServerContext server) {
         // Parçacıksız: oyuncunun kendi efekt parçacıkları kameranın önünde dev halkalar çizer (bkz. TestEffects)
-        TestEffects.give(server, MobEffects.SPEED, 125, 1);         // Hız II, 2:05
-        TestEffects.give(server, MobEffects.STRENGTH, 45, 0);       // Güç, 0:45
+        TestEffects.give(server, TestCompat.SPEED, 125, 1);         // Hız II, 2:05
+        TestEffects.give(server, TestCompat.STRENGTH, 45, 0);       // Güç, 0:45
         TestEffects.give(server, MobEffects.NIGHT_VISION, -1, 0);   // sonsuz → ∞
         TestEffects.give(server, MobEffects.REGENERATION, 8, 2);    // son 10 sn → kırmızı
         context.waitTicks(5);
@@ -169,8 +171,8 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
         equip(server, "armor.chest", "minecraft:diamond_chestplate");
         equip(server, "armor.legs", "minecraft:golden_leggings[minecraft:damage=60]");
         equip(server, "armor.feet", "minecraft:leather_boots[minecraft:damage=10]");
-        TestEffects.give(server, MobEffects.SPEED, 125, 1);
-        TestEffects.give(server, MobEffects.STRENGTH, 45, 0);
+        TestEffects.give(server, TestCompat.SPEED, 125, 1);
+        TestEffects.give(server, TestCompat.STRENGTH, 45, 0);
         context.waitTicks(5);
         screenshot(context, "hepsi-birlikte");
     }
@@ -205,6 +207,14 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
     private static void screenshot(ClientGameTestContext context, String name) {
         context.runOnClient(TestCompat::clearToastsAndChat);
         context.waitTick();
+        context.takeScreenshot(TestScreenshotOptions.of(String.format("%02d-%s", ++counter, name)).disableCounterPrefix());
+    }
+
+    /** Yanıp sönmenin istenen evresi başlayınca çeker ({@code on}: kırmızı kare yanık). */
+    private static void blinkScreenshot(ClientGameTestContext context, String name, boolean on) {
+        context.runOnClient(TestCompat::clearToastsAndChat);
+        context.waitFor(mc -> Blink.isOn(McCompat.millis()) != on);
+        context.waitFor(mc -> Blink.isOn(McCompat.millis()) == on);
         context.takeScreenshot(TestScreenshotOptions.of(String.format("%02d-%s", ++counter, name)).disableCounterPrefix());
     }
 

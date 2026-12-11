@@ -33,8 +33,7 @@ ve grubun **en yüksek** sürümünde de denenir. "Loader (min)" değeri o Fabri
 |---|---|---|---|---|---|
 | 1 | `>=1.21 <=1.21.1` | 21 | 0.15.11 | 0.116.19+1.21.1 | `fabric-loom-remap` |
 | 2 | `>=1.21.2 <=1.21.3` | 21 | 0.16.8 | 0.114.1+1.21.3 | `fabric-loom-remap` |
-| 3 | `1.21.4` | 21 | 0.16.9 | 0.119.4+1.21.4 | `fabric-loom-remap` |
-| 4 | `1.21.5` | 21 | 0.16.10 | 0.128.2+1.21.5 | `fabric-loom-remap` |
+| 3+4 | `>=1.21.4 <=1.21.5` (birleşti) | 21 | 0.16.9 | 0.119.4+1.21.4 | `fabric-loom-remap` |
 | 5 | `>=1.21.6 <=1.21.8` | 21 | 0.16.13 | 0.128.2+1.21.6 | `fabric-loom-remap` |
 | 6 | `>=1.21.9 <=1.21.10` | 21 | 0.17.0 | 0.134.1+1.21.9 | `fabric-loom-remap` |
 | 7 | `1.21.11` | 21 | 0.17.3 | 0.141.7+1.21.11 | `fabric-loom-remap` |
@@ -44,8 +43,7 @@ ve grubun **en yüksek** sürümünde de denenir. "Loader (min)" değeri o Fabri
 | 11 | `~26.4` | 25 | 0.20.0 | 0.169.3+26.4 | `fabric-loom` |
 
 Notlar:
-- 3 ve 4 (1.21.4–1.21.5) muhtemelen tek jar olabilir (`GuiGraphics` aynı), ama doğrulanmadı.
-  v0.2'de denenir; çalışırsa birleştirilir (10 jar).
+- 3 ve 4 (1.21.4–1.21.5) v0.2'de denendi ve **tek jar** yapıldı (10 jar); ayrıntı §7 adım 10.
 - 1.21.x arasında protokol değişse de mod yalnızca istemci tarafında çizim yaptığı için bu gruplama sorun çıkarmaz.
 - Oyuncunun mods klasöründe **Fabric API** de bulunmalı (bağımlılık).
 
@@ -360,6 +358,13 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
       `Util` `net.minecraft` paketinde (1.21.11'de `net.minecraft.util`). 1.21.9 jar'ı 1.21.10'da denendi.
     - ✅ 1.21.6 (1.21.6–1.21.8): tuş kategorisi düz dil anahtarı (`KeyMapping.Category` 1.21.9'da geldi), ekran fare
       olayları `(x, y, button)`. 1.21.6 jar'ı 1.21.8'de denendi.
+    - ✅ 1.21.4–1.21.5 **tek jar** (10 jar oldu): HUD `HudLayerRegistrationCallback` + `IdentifiedLayer`, çizim yığını
+      3B `PoseStack`, dokular `RenderType::guiTextured`, efekt simgeleri ayrı atlasta (`getMobEffectTextures()`;
+      bunun için `Canvas.effectIcon` eklendi). İki sürüme karşı derlenen 37 sınıf bayt bayt aynı çıktı; 1.21.4 jar'ı
+      (`>=1.21.4 <=1.21.5`) 1.21.5'te oyun testinden geçti. Testte 1.21.5 öncesi efekt adları
+      `MOVEMENT_SPEED`/`DAMAGE_BOOST`, `getGuiScale()` double.
+    - Test iyileştirmeleri: yanıp sönme kareleri artık evrenin başında çekiliyor (önceden 5 tik arayla çekilen iki kare
+      de sönük çıkabiliyordu); oyun testinde `-Dfabric.noGui=true` (mod yüklenemezse hata penceresinde beklemesin).
 11. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
 
 ---

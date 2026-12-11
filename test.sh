@@ -132,6 +132,8 @@ print(test["max_mc"], test["max_fabric_api"])
 PY
         )
         echo "==> $dugum jar'ı, Minecraft $max_mc üzerinde (Fabric API $max_api)"
+        # Eski adlı jar kalmasın (jar adı sürüm aralığını taşır; -max düğümü klasörde tek jar bekler)
+        rm -rf versions/"$dugum"/build/libs
         ./gradlew ":$dugum:build"
         # Yapılandırma, az önce derlenen jar'ı okur: önbelleğe alınmış yapılandırma kullanılmasın
         ./gradlew --no-configuration-cache -Pekranda.maxOf="$dugum" -Pekranda.maxMc="$max_mc" \
