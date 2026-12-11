@@ -8,6 +8,14 @@ mod.version = "0.1.0"
 deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.19.7"
 
+["1.21.9-fabric"]
+mod.mc_compat = ">=1.21.9 <=1.21.10"
+mod.mc_title = "1.21.9-1.21.10"
+deps.fabric_api = "0.134.1+1.21.9"
+deps.fabric_loader_min = "0.17.0"
+test.max_mc = "1.21.10"
+test.max_fabric_api = "0.138.4+1.21.10"
+
 ["1.21.11-fabric"]
 mod.mc_compat = "1.21.11"
 mod.mc_title = "1.21.11"

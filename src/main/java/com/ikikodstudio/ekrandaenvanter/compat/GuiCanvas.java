@@ -45,7 +45,9 @@ public final class GuiCanvas implements Canvas {
     public void outline(int x, int y, int w, int h, int argb) {
         //? if >=26.1 {
         g.outline(x, y, w, h, argb);
-        //?} else {
+        //?} else if >=1.21.9 && <1.21.11 {
+        /*g.submitOutline(x, y, w, h, argb); // yalnızca 1.21.9–1.21.10'da bu ad
+        *///?} else {
         /*g.renderOutline(x, y, w, h, argb);
         *///?}
     }

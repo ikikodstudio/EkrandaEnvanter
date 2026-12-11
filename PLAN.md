@@ -356,6 +356,8 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
       `render`/`renderBackground`, `HudElement.render`, `VanillaHudElements.STATUS_EFFECTS`, `KeyBindingHelper`
       koşullu dallarda. Oyun testi: `withTickDelta` (26.1'de `withDeltaTicks`). Dağıtılacak ara adlı (intermediary)
       jar da `gametest-max` ile aynı sürümde denendi.
+    - ✅ 1.21.9 (1.21.9–1.21.10): çerçeve `submitOutline` (yalnızca bu iki sürümde; 1.21.11'de yine `renderOutline`),
+      `Util` `net.minecraft` paketinde (1.21.11'de `net.minecraft.util`). 1.21.9 jar'ı 1.21.10'da denendi.
 11. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
 
 ---
