@@ -2,7 +2,7 @@
 
 [Türkçe](README.md)
 
-A client-side Fabric mod for Minecraft Java Edition. It shows your inventory, the durability of your armor and held
+A client-side Fabric mod for Minecraft Java Edition (1.21 – 26.4). It shows your inventory, the durability of your armor and held
 items, potion effects, your arrow count and the number of empty slots on screen, without opening the inventory.
 ("Ekranda Envanter" is Turkish for "inventory on screen".)
 Simple: few settings, good defaults; panels have no background, only icons and numbers.
@@ -53,23 +53,37 @@ Background opacity at 50%:
 Settings are saved to the game's `config/ekrandaenvanter.json`. Panels are positioned relative to the nearest
 corner or edge of the screen, so they stay in place when the window size or GUI scale changes.
 
-## Download
+## Download: which file for which Minecraft version?
 
-**[Release v0.1.0 (GitHub Releases)](https://github.com/ikikodstudio/EkrandaEnvanter/releases/tag/v0.1.0)**: `ekrandaenvanter-0.1.0+mc26.2.jar`
-([direct download](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.1.0/ekrandaenvanter-0.1.0+mc26.2.jar))
+All files are attached to **[release v0.2.0 (GitHub Releases)](https://github.com/ikikodstudio/EkrandaEnvanter/releases/tag/v0.2.0)**.
+Your game version is shown in the launcher; download the matching file from the table. Each file only loads on the
+versions in its row (if you pick the wrong one, Fabric tells you when the game starts).
 
-SHA-256: `cb7c920cd021380fbeb9973d049d8882ebc09e03310a2f9567bc77bcba31d56d`
+| Minecraft | File | Fabric Loader (minimum) |
+|---|---|---|
+| 26.4 | [`ekrandaenvanter-0.2.0+mc26.4.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc26.4.jar) | 0.20.0 |
+| 26.3 | [`ekrandaenvanter-0.2.0+mc26.3.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc26.3.jar) | 0.19.3 |
+| 26.2 | [`ekrandaenvanter-0.2.0+mc26.2.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc26.2.jar) | 0.18.4 |
+| 26.1 – 26.1.2 | [`ekrandaenvanter-0.2.0+mc26.1-26.1.2.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc26.1-26.1.2.jar) | 0.18.4 |
+| 1.21.11 | [`ekrandaenvanter-0.2.0+mc1.21.11.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc1.21.11.jar) | 0.17.3 |
+| 1.21.9 – 1.21.10 | [`ekrandaenvanter-0.2.0+mc1.21.9-1.21.10.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc1.21.9-1.21.10.jar) | 0.17.0 |
+| 1.21.6 – 1.21.8 | [`ekrandaenvanter-0.2.0+mc1.21.6-1.21.8.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc1.21.6-1.21.8.jar) | 0.16.13 |
+| 1.21.4 – 1.21.5 | [`ekrandaenvanter-0.2.0+mc1.21.4-1.21.5.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc1.21.4-1.21.5.jar) | 0.16.9 |
+| 1.21.2 – 1.21.3 | [`ekrandaenvanter-0.2.0+mc1.21.2-1.21.3.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc1.21.2-1.21.3.jar) | 0.16.8 |
+| 1.21 – 1.21.1 | [`ekrandaenvanter-0.2.0+mc1.21-1.21.1.jar`](https://github.com/ikikodstudio/EkrandaEnvanter/releases/download/v0.2.0/ekrandaenvanter-0.2.0+mc1.21-1.21.1.jar) | 0.15.11 |
+
+Every version also needs **Fabric API** (the one for your game version).
 
 ## Installation
 
 **With the Fabric installer (official Minecraft launcher):**
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.2 (0.18.4 or newer).
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 into your `mods` folder.
-3. Put the downloaded `ekrandaenvanter-0.1.0+mc26.2.jar` into your `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for your Minecraft version.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for the same Minecraft version into your `mods` folder.
+3. Put the `ekrandaenvanter-…jar` you downloaded from the table above into your `mods` folder.
 4. Start the game with the Fabric profile.
 
 **With the Modrinth App:**
-1. Create or open an instance with Minecraft 26.2 and the Fabric loader.
+1. Create or open an instance with your Minecraft version and the Fabric loader.
 2. Add Fabric API to that instance from the Modrinth App's content search.
 3. In the instance's Content section, open the menu next to **Add content**, choose **Add from file** and select the downloaded jar.
 4. Launch the instance.
@@ -77,24 +91,19 @@ SHA-256: `cb7c920cd021380fbeb9973d049d8882ebc09e03310a2f9567bc77bcba31d56d`
 The mod is client-side only. Servers do not need it and it works on multiplayer servers;
 it sends nothing to the server and only shows your own inventory.
 
-## Supported versions
-
-| Mod | Minecraft | Loader |
-|---|---|---|
-| 0.1.0 | 26.2 | Fabric (Fabric API required) |
-
-Support for the other versions from 1.21 to the latest release is planned (v0.2).
-
 ## For developers
 
 ```sh
-./build.sh          # jar → dist/
-./test.sh           # language file checks + unit tests + build
-./test.sh client    # development client (run/ folder)
-./test.sh gametest  # automated client test; screenshots in build/ekran-goruntuleri/
+./build.sh                 # 26.2 jar → dist/
+./build.sh all             # jars for every version group → dist/
+./test.sh                  # language file checks + unit tests + build
+./test.sh client           # development client (run/ folder)
+./test.sh gametest [node]  # automated client test; screenshots in build/ekran-goruntuleri/
+./test.sh gametest-max <node>  # tests the group's jar on the group's highest Minecraft version
 ```
 
-Requires Java 25. Detailed plan (Turkish): [PLAN.md](PLAN.md) · Changes: [CHANGELOG.md](CHANGELOG.md)
+Requires Java 25 (Gradle downloads Java 21 for 1.21.x by itself). Multi-version: [Stonecutter](https://stonecutter.kikugie.dev/).
+Detailed plan (Turkish): [PLAN.md](PLAN.md) · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 

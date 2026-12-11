@@ -1,6 +1,20 @@
 # Değişiklikler / Changelog
 
-## 0.1.0 (henüz yayımlanmadı / not released yet) · Minecraft 26.2 · Fabric
+## 0.2.0 (henüz yayımlanmadı / not released yet) · Minecraft 1.21 – 26.4 · Fabric
+
+**Türkçe**
+- Artık Minecraft 1.21'den 26.4'e kadar bütün sürümlerde çalışır. Her sürüm grubu için ayrı dosya var; hangi sürüme
+  hangi dosyanın gerektiği README'deki tabloda. Özellikler bütün sürümlerde aynı.
+- 1.21 – 1.21.3: paneller nişangâhın altında kalır ve "oyunun efekt simgelerini gizle" ayarı çalışır.
+- Mod bilgisine kaynak kodu, ana sayfa ve hata bildirimi bağlantıları eklendi.
+
+**English**
+- Now works on every Minecraft version from 1.21 to 26.4. There is one file per version group; the table in the
+  README shows which file you need. Features are the same on every version.
+- 1.21 – 1.21.3: panels stay below the crosshair and "hide the game's effect icons" works.
+- Added source code, homepage and issue tracker links to the mod info.
+
+## 0.1.0 (2026-12-10) · Minecraft 26.2 · Fabric
 
 **Türkçe**
 - İlk sürüm.

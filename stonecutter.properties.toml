@@ -2,7 +2,7 @@
 mod.id = "ekrandaenvanter"
 mod.name = "Ekranda Envanter"
 mod.group = "com.ikikodstudio"
-mod.version = "0.1.0"
+mod.version = "0.2.0"
 
 # Geliştirmede kullanılan loader; fabric.mod.json'daki alt sınır düğüme özel (deps.fabric_loader_min)
 deps.fabric_loader = "0.20.1"

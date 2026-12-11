@@ -378,6 +378,9 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
       adları, aynı `[sızıntı]` satırları. Ortak parçalar `gametest/TestItems` ve `gametest/LeakDiff`.
       İki grubun jar'ı 1.21.3 ve 1.21.1'de de geçti (`gametest-max`).
 11. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
+    - ✅ Birleştirme yapıldı (10 jar). `fabric.mod.json`'a ana sayfa/kaynak/hata bağlantıları, `mod.version` 0.2.0,
+      `./build.sh all` 10 jar'ı `dist/` içine üretiyor, README (TR+EN) "hangi sürüme hangi dosya" tablosu, CHANGELOG 0.2.0.
+      Release kullanıcı jar'ları (26.2 + bir 1.21 grubu) denedikten sonra; bütün jar'lar tek v0.2.0 release'inde.
 
 ---
 
