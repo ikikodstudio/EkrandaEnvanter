@@ -335,7 +335,17 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 
 **v0.2 (1.21 → en yeni)**
 10. En yeni sürümden geriye doğru düğüm ekle: 26.4 → 26.3 → 26.1 → 1.21.11 → … → 1.21.
-    Her grupta: derle, eksik `compat/` dallarını yaz, `runClient` ile kısa duman testi yap.
+    Her grupta: derle, eksik `compat/` dallarını yaz, grubun en düşük ve en yüksek sürümünde oyun testi
+    (sızıntı testi + ekran görüntüleri), ardından 26.2 testleri yeniden.
+    - En yüksek sürüm testi: `./test.sh gametest-max <düğüm>` geçici bir `<düğüm>-max` düğümü ekler; bu düğüm kendi
+      kodunu derlemez, grubun **dağıtılacak jar'ını** (en düşük sürüme karşı derlenmiş) en yüksek sürümde yükler.
+    - Jar adı sürüm aralığını taşır (`mod.mc_title`, ör. `ekrandaenvanter-0.2.0+mc1.21-1.21.1.jar`).
+    - 26.4.1 bugün (2026-12-11) yalnızca RC; 26.4, 26.3, 26.2 gruplarının tek kararlı sürümü var.
+    - **1.21–1.21.3 için Fabric'te istemci oyun testi API'si yok** (`fabric-client-gametest-api-v1` ilk kez 1.21.4'te).
+    - ✅ 26.4: `HudElement.extractRenderState(g)` + ayrı `update(DeltaTracker)`, `GuiPipeline.TEXTURED`,
+      `InputConstants.Type.KEYBOARD`, ekran yöntemlerinde fare/delta yok (`graphics.mouseX()`).
+      Bulunan hata: yerleşim düzenleyici sol tuşu sabit `0` ile denetliyordu; SDL'de sol tuş `1` →
+      `InputConstants.MOUSE_BUTTON_LEFT`.
 11. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
 
 ---

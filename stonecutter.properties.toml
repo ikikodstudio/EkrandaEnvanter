@@ -11,6 +11,14 @@ loomx.loom_version = "1.19.7"
 ["26.2-fabric"]
 # fabric.mod.json "minecraft" aralığı
 mod.mc_compat = "~26.2"
+# Jar adındaki ve README tablosundaki sürüm aralığı
+mod.mc_title = "26.2"
 deps.fabric_api = "0.161.1+26.2"
 # Bu Fabric API'nin kendi istediği en düşük loader
 deps.fabric_loader_min = "0.18.4"
+
+["26.4-fabric"]
+mod.mc_compat = "~26.4"
+mod.mc_title = "26.4"
+deps.fabric_api = "0.169.3+26.4"
+deps.fabric_loader_min = "0.20.0"

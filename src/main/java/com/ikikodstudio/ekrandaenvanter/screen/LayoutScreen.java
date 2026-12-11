@@ -8,6 +8,7 @@ import com.ikikodstudio.ekrandaenvanter.compat.Widgets;
 import com.ikikodstudio.ekrandaenvanter.core.PanelDrag;
 import com.ikikodstudio.ekrandaenvanter.hud.HudRenderer;
 import com.ikikodstudio.ekrandaenvanter.hud.Style;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -100,7 +101,8 @@ public final class LayoutScreen extends ModScreen {
     /** Panel önceliklidir: üst düğmelerin altında kalan panel de tutulabilir (çıkış için Esc her zaman var). */
     @Override
     protected boolean onMouseDownBeforeWidgets(double x, double y, int button) {
-        if (button != 0) return false;
+        // Sol tuş: sabit 0 değil (26.4+ SDL'de sol tuş 1)
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         HudRenderer.Rect r = topmostAt(EkrandaEnvanter.HUD.lastRects(), x, y);
         if (r == null) return false;
         dragged = r;

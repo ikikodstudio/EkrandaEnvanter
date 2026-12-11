@@ -2,7 +2,11 @@ package com.ikikodstudio.ekrandaenvanter.compat;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +72,12 @@ public final class GuiCanvas implements Canvas {
 
     @Override
     public void sprite(Identifier sprite, int x, int y, int w, int h, int argb) {
+        // 26.4: GUI çizim hatları GuiPipeline sınıfına taşındı
+        //? if >=26.4 {
+        /*g.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, w, h, argb);
+        *///?} else {
         g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h, argb);
+        //?}
     }
 
     @Override

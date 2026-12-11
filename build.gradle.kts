@@ -3,8 +3,22 @@ plugins {
     id("dev.kikugie.loom-back-compat")
 }
 
-version = "${sc.properties["mod.version"]}+mc${sc.current.version}"
+// "<düğüm>-max": grubun EN YÜKSEK Minecraft sürümünde deneme düğümü (yalnızca ./test.sh gametest-max sırasında
+// settings.gradle.kts'e eklenir). Kendi kodunu derlemez; grubun en düşük sürüme karşı derlenmiş jar'ını yükler.
+// Böylece oyuncunun indireceği jar'ın kendisi en yüksek sürümde denenmiş olur.
+val maxOf: String? = project.name.removeSuffix("-max").takeIf { it != project.name }
+
+// Jar adındaki sürüm aralığı (ör. 0.2.0+mc1.21-1.21.1); fabric.mod.json'daki aralık "mod.mc_compat"
+// (-max düğümünün stonecutter.properties.toml'da kendi bölümü yok; düğüme özel anahtarlar orada okunmaz)
+fun nodeProp(key: String): String = if (maxOf == null) sc.properties[key].toString() else "-"
+version = "${sc.properties["mod.version"]}+mc${nodeProp("mod.mc_title")}"
 base.archivesName = sc.properties["mod.id"]
+
+if (maxOf != null) {
+    // Ana kod derlenmez ve kaynak dosyası paketlenmez: mod, yukarıdaki jar'dan gelir
+    tasks.named("compileJava") { enabled = false }
+    tasks.named("processResources") { enabled = false }
+}
 
 // Sürüme özel derleme farkları (yalnızca bu dosyada ve compat/ + fabric/ paketlerinde)
 val requiredJava: JavaVersion = when {
@@ -20,7 +34,18 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
     // Tam Fabric API: fabric.mod.json "fabric-api" kimliğine bağlı ve oyuncuda da tam paket bulunur.
     // (Tek tek modül eklemek geliştirme istemcisinde "fabric-api missing" hatası verir.)
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+    // -max düğümünde o sürümün kendi Fabric API'si (test.sh -Pekranda.maxFabricApi ile verir)
+    val fabricApi = if (maxOf != null) providers.gradleProperty("ekranda.maxFabricApi").get()
+                    else nodeProp("deps.fabric_api")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:$fabricApi")
+    if (maxOf != null) {
+        // Grubun dağıtılacak jar'ı (önce test.sh derler). 1.21.x'te Loom onu Mojang adlarına çevirir;
+        // oyuncunun oyununda Fabric Loader'ın yaptığı da budur.
+        val modJar = rootProject.file("versions/$maxOf/build/libs").listFiles()
+            ?.singleOrNull { it.name.endsWith(".jar") && !it.name.endsWith("-sources.jar") }
+            ?: error("versions/$maxOf/build/libs içinde tek bir mod jar'ı bekleniyordu; önce :$maxOf:build çalıştır")
+        modImplementation(files(modJar))
+    }
 
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -71,8 +96,8 @@ tasks {
             "id" to sc.properties["mod.id"],
             "name" to sc.properties["mod.name"],
             "version" to sc.properties["mod.version"],
-            "minecraft" to sc.properties["mod.mc_compat"],
-            "loader" to sc.properties["deps.fabric_loader_min"],
+            "minecraft" to nodeProp("mod.mc_compat"),
+            "loader" to nodeProp("deps.fabric_loader_min"),
             "java" to requiredJava.majorVersion,
         )
         inputs.properties(props)

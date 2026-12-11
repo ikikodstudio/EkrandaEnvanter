@@ -2,7 +2,7 @@
 # Denetimler ve testler. Gerçek Minecraft klasörüne ASLA dokunmaz; istemci yalnızca ./run içinde çalışır.
 #   ./test.sh          → dil dosyası + sabit metin denetimi, JUnit, derleme
 #   ./test.sh client   → geliştirme istemcisini açar (gradlew runClient, çalışma klasörü ./run)
-#   ./test.sh gametest → otomatik istemci testi + ekran görüntüleri (build/ekran-goruntuleri/)
+#   ./test.sh gametest [düğüm] → otomatik istemci testi + ekran görüntüleri (build/ekran-goruntuleri/<düğüm>/)
 set -euo pipefail
 cd "$(dirname "$0")"
 source scripts/ortam.sh
@@ -110,7 +110,7 @@ PY
         # Otomatik istemci testi: geçici test dünyası build/run/clientGameTest altında kurulur ve silinir.
         # Oyun penceresi birkaç saniye görünür; ekran görüntülerini oyun kendisi dosyaya yazar.
         ./gradlew ":$dugum:runClientGameTest"
-        hedef="build/ekran-goruntuleri"
+        hedef="build/ekran-goruntuleri/$dugum"
         rm -rf "$hedef" && mkdir -p "$hedef"
         cp versions/"$dugum"/build/run/clientGameTest/screenshots/*.png "$hedef"/ 2>/dev/null || true
         echo

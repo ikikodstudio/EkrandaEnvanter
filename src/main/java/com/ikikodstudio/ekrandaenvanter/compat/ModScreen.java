@@ -40,6 +40,20 @@ public abstract class ModScreen extends Screen {
         return false;
     }
 
+    // 26.4: ekran çizim yöntemleri fare/delta parametresi almıyor; fare konumu graphics.mouseX()/mouseY()
+    //? if >=26.4 {
+    /*@Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int color = backgroundColor();
+        if (color != 0) graphics.fill(0, 0, width, height, color);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        draw(new GuiCanvas(graphics, font), graphics.mouseX(), graphics.mouseY());
+    }
+    *///?} else {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int color = backgroundColor();
@@ -51,6 +65,7 @@ public abstract class ModScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         draw(new GuiCanvas(graphics, font), mouseX, mouseY);
     }
+    //?}
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {

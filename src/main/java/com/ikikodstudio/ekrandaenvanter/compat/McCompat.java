@@ -69,6 +69,12 @@ public final class McCompat {
         if (category == null) {
             category = KeyMapping.Category.register(id("main"));
         }
-        return new KeyMapping("key." + EkrandaEnvanter.MOD_ID + "." + name, InputConstants.Type.KEYSYM, keyCode, category);
+        // 26.4: InputConstants.Type.KEYSYM → KEYBOARD
+        //? if >=26.4 {
+        /*InputConstants.Type type = InputConstants.Type.KEYBOARD;
+        *///?} else {
+        InputConstants.Type type = InputConstants.Type.KEYSYM;
+        //?}
+        return new KeyMapping("key." + EkrandaEnvanter.MOD_ID + "." + name, type, keyCode, category);
     }
 }

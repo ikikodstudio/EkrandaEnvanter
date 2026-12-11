@@ -7,6 +7,11 @@ import com.ikikodstudio.ekrandaenvanter.input.ModKeys;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+//? if >=26.4 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?}
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.loader.api.FabricLoader;
@@ -26,7 +31,29 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(ModKeys::tick);
 
         // Nişangâhtan ÖNCE çizilir: oyun nişangâhı ters renkle panelin üstüne çizer, ortadaki yuva dolu olsa
-        // bile nişangâh görünür kalır. 26.1–26.3: HudElement.extractRenderState(GuiGraphicsExtractor, DeltaTracker)
+        // bile nişangâh görünür kalır.
+        //? if >=26.4 {
+        /*// 26.4: HudElement.extractRenderState(GuiGraphicsExtractor) + ayrı update(DeltaTracker)
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"), graphics -> {
+            Minecraft mc = Minecraft.getInstance();
+            EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
+        });
+
+        // "Oyunun kendi efekt simgelerini gizle" ayarı: vanilya efekt öğesini ayara bağlı sarmalayıcıyla değiştir.
+        // update() her zaman iletilir (vanilya öğesinin iç durumu güncel kalsın), yalnızca çizim atlanır.
+        HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> new HudElement() {
+            @Override
+            public void update(DeltaTracker delta) {
+                vanilla.update(delta);
+            }
+
+            @Override
+            public void extractRenderState(GuiGraphicsExtractor graphics) {
+                if (!EkrandaEnvanter.settings().hideVanillaEffects) vanilla.extractRenderState(graphics);
+            }
+        });
+        *///?} else {
+        // 26.1–26.3: HudElement.extractRenderState(GuiGraphicsExtractor, DeltaTracker)
         HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"), (graphics, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
@@ -38,5 +65,6 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
                 vanilla.extractRenderState(graphics, delta);
             }
         });
+        //?}
     }
 }
