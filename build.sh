@@ -15,6 +15,14 @@ else
     ./gradlew ":$hedef:build" ":$hedef:collectJar"
 fi
 
+# Release'e eklenecek özet dosyası; elle yazılmaz, her derlemede jar'lardan üretilir
+if command -v sha256sum >/dev/null; then
+    (cd dist && sha256sum *.jar > SHA256SUMS.txt)
+else
+    (cd dist && shasum -a 256 *.jar > SHA256SUMS.txt)
+fi
+
 echo
 echo "Hazır jar(lar):"
 ls -1 dist/*.jar
+echo "SHA-256 özetleri: dist/SHA256SUMS.txt"

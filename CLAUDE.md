@@ -5,7 +5,7 @@
 ## Kimlik (değişmez)
 - Ad: Ekranda Envanter · Mod kimliği: `ekrandaenvanter` · Paket: `com.ikikodstudio.ekrandaenvanter`
 - Depo: `ikikodstudio/EkrandaEnvanter` (HERKESE AÇIK, 2026-12-10'dan beri) · Lisans: MIT
-- Kullanıcıyla Türkçe konuş.
+- Kullanıcıyla Türkçe konuş. **Raporlar (ara rapor, iş sonu raporu, tablolar dahil) her zaman Türkçe yazılır.**
 
 ## Kesin kurallar
 1. **Gerçek Minecraft klasörüne (`~/Library/Application Support/minecraft`) ve dünyalarına ASLA dokunma.**

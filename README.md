@@ -71,6 +71,13 @@ sürümlerde açılır (yanlış dosyayı koyarsan Fabric oyun açılırken bunu
 
 Her sürümde **Fabric API** de gerekir (oyun sürümüne uygun olanı).
 
+İndirdiğin dosyayı doğrulamak istersen release'teki `SHA256SUMS.txt` dosyasını aynı klasöre indir ve şunu çalıştır
+(Windows'ta: `certutil -hashfile <dosya> SHA256` çıktısını dosyadaki satırla karşılaştır):
+
+```sh
+sha256sum -c --ignore-missing SHA256SUMS.txt
+```
+
 ## Kurulum
 
 **Fabric başlatıcısıyla (resmî Minecraft başlatıcısı):**

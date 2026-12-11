@@ -74,6 +74,13 @@ versions in its row (if you pick the wrong one, Fabric tells you when the game s
 
 Every version also needs **Fabric API** (the one for your game version).
 
+To verify a download, put the release's `SHA256SUMS.txt` in the same folder and run
+(on Windows: compare the output of `certutil -hashfile <file> SHA256` with the line in the file):
+
+```sh
+sha256sum -c --ignore-missing SHA256SUMS.txt
+```
+
 ## Installation
 
 **With the Fabric installer (official Minecraft launcher):**
