@@ -6,7 +6,11 @@ import com.ikikodstudio.ekrandaenvanter.compat.McCompat;
 import com.ikikodstudio.ekrandaenvanter.input.ModKeys;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//? if >=26.1 {
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+//?} else {
+/*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+*///?}
 //? if >=26.4 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
@@ -24,9 +28,13 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
     public void onInitializeClient() {
         EkrandaEnvanter.init(FabricLoader.getInstance().getConfigDir());
 
-        // 26.1+: KeyMappingHelper (önceden KeyBindingHelper)
         for (KeyMapping key : ModKeys.create()) {
+            // 26.1: KeyMappingHelper (önceden KeyBindingHelper)
+            //? if >=26.1 {
             KeyMappingHelper.registerKeyMapping(key);
+            //?} else {
+            /*KeyBindingHelper.registerKeyBinding(key);
+            *///?}
         }
         ClientTickEvents.END_CLIENT_TICK.register(ModKeys::tick);
 
@@ -52,7 +60,7 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
                 if (!EkrandaEnvanter.settings().hideVanillaEffects) vanilla.extractRenderState(graphics);
             }
         });
-        *///?} else {
+        *///?} else if >=26.1 {
         // 26.1–26.3: HudElement.extractRenderState(GuiGraphicsExtractor, DeltaTracker)
         HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"), (graphics, delta) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -65,6 +73,18 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
                 vanilla.extractRenderState(graphics, delta);
             }
         });
-        //?}
+        //?} else {
+        /*// 1.21.6–1.21.11: HudElement.render(GuiGraphics, DeltaTracker); efekt öğesinin adı STATUS_EFFECTS
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, McCompat.id("panels"), (graphics, delta) -> {
+            Minecraft mc = Minecraft.getInstance();
+            EkrandaEnvanter.HUD.render(mc, new GuiCanvas(graphics, mc.font));
+        });
+
+        HudElementRegistry.replaceElement(VanillaHudElements.STATUS_EFFECTS, vanilla -> (graphics, delta) -> {
+            if (!EkrandaEnvanter.settings().hideVanillaEffects) {
+                vanilla.render(graphics, delta);
+            }
+        });
+        *///?}
     }
 }

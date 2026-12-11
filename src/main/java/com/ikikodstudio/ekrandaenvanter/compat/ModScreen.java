@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Modun ekranları için sürümden bağımsız temel sınıf. Sürüme özel çizim ve fare olayı imzaları burada kalır;
  * alt sınıflar yalnızca {@link Canvas} ve düz koordinatlarla çalışır.
+ * - 26.4+: extractRenderState(GuiGraphicsExtractor) (fare konumu graphics içinde)
  * - 26.1+: extractRenderState(GuiGraphicsExtractor, …) (önceden render(GuiGraphics, …))
  * - 1.21.9+: fare olayları MouseButtonEvent nesnesiyle gelir (önceden x, y, button)
  */
@@ -53,7 +54,7 @@ public abstract class ModScreen extends Screen {
         super.extractRenderState(graphics);
         draw(new GuiCanvas(graphics, font), graphics.mouseX(), graphics.mouseY());
     }
-    *///?} else {
+    *///?} else if >=26.1 {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int color = backgroundColor();
@@ -65,7 +66,20 @@ public abstract class ModScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         draw(new GuiCanvas(graphics, font), mouseX, mouseY);
     }
-    //?}
+    //?} else {
+    /*// 1.21.x: render/renderBackground (26.1'de extract… oldu)
+    @Override
+    public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        int color = backgroundColor();
+        if (color != 0) graphics.fill(0, 0, width, height, color);
+    }
+
+    @Override
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        draw(new GuiCanvas(graphics, font), mouseX, mouseY);
+    }
+    *///?}
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {

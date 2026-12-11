@@ -12,9 +12,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * {@link Canvas} uygulaması. v0.2'de eski sürümler için Stonecutter dalları buraya eklenecek:
- * - 26.1+: GuiGraphicsExtractor (önceden GuiGraphics)
- * - 1.21.6+: pose() → Matrix3x2fStack (önceden PoseStack, 3B)
+ * {@link Canvas} uygulaması: GuiGraphics sürüm farklarının tek yeri.
+ * Sınıf adı 26.1'de değişti; stonecutter.gradle.kts'teki dize değişimiyle çevrilir.
  */
 public final class GuiCanvas implements Canvas {
     private final GuiGraphicsExtractor g;
@@ -40,14 +39,24 @@ public final class GuiCanvas implements Canvas {
         g.fill(x1, y1, x2, y2, argb);
     }
 
+    // 26.1: GuiGraphicsExtractor yöntem adları kısaldı (renderOutline → outline, drawString → text,
+    // renderItem → item, renderItemDecorations → itemDecorations)
     @Override
     public void outline(int x, int y, int w, int h, int argb) {
+        //? if >=26.1 {
         g.outline(x, y, w, h, argb);
+        //?} else {
+        /*g.renderOutline(x, y, w, h, argb);
+        *///?}
     }
 
     @Override
     public void text(Component text, int x, int y, int argb, boolean shadow) {
+        //? if >=26.1 {
         g.text(font, text, x, y, argb, shadow);
+        //?} else {
+        /*g.drawString(font, text, x, y, argb, shadow);
+        *///?}
     }
 
     @Override
@@ -62,12 +71,20 @@ public final class GuiCanvas implements Canvas {
 
     @Override
     public void item(ItemStack stack, int x, int y) {
+        //? if >=26.1 {
         g.item(stack, x, y);
+        //?} else {
+        /*g.renderItem(stack, x, y);
+        *///?}
     }
 
     @Override
     public void itemDecorations(ItemStack stack, int x, int y) {
+        //? if >=26.1 {
         g.itemDecorations(font, stack, x, y);
+        //?} else {
+        /*g.renderItemDecorations(font, stack, x, y);
+        *///?}
     }
 
     @Override

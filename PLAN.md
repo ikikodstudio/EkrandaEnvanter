@@ -351,6 +351,11 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
       `Minecraft.setScreen`/`screen`. Oyun testindeki sürüm farkları `gametest/compat/TestCompat` içinde
       (bildirim/sohbet temizleme, parça bekleme: 26.1'de `getClientLevel()`, 1.21.x'te `getClientWorld()`).
       26.1 jar'ı 26.1.2'de denendi (`gametest-max`).
+    - ✅ 1.21.11: ilk karartılmış sürüm (Mojang eşlemesi, Java 21). Sınıf adı `GuiGraphics` ↔ `GuiGraphicsExtractor`
+      Stonecutter dize değişimiyle; yöntem adları (`drawString`, `renderItem`, `renderOutline`), ekranlarda
+      `render`/`renderBackground`, `HudElement.render`, `VanillaHudElements.STATUS_EFFECTS`, `KeyBindingHelper`
+      koşullu dallarda. Oyun testi: `withTickDelta` (26.1'de `withDeltaTicks`). Dağıtılacak ara adlı (intermediary)
+      jar da `gametest-max` ile aynı sürümde denendi.
 11. 1.21.4/1.21.5 birleştirme denemesi; `./build.sh all`; `v0.2.0`.
 
 ---

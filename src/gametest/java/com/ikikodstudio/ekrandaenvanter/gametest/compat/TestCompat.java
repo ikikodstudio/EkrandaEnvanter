@@ -1,6 +1,7 @@
 package com.ikikodstudio.ekrandaenvanter.gametest.compat;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Minecraft;
 
 /** Oyun testlerinde sürümden sürüme değişen küçük çağrılar (ana koddaki compat/ paketinin test karşılığı). */
@@ -28,6 +29,16 @@ public final class TestCompat {
         /*world.getClientLevel().waitForChunksRender();
         *///?} else {
         /*world.getClientWorld().waitForChunksRender();
+        *///?}
+    }
+
+    /** Kısmi tik 0'a sabitlenir: el sallanması, bulutlar vb. iki kare arasında gerçek zamana göre değişmesin. */
+    public static TestScreenshotOptions withFixedPartialTick(TestScreenshotOptions options) {
+        // 26.1: withTickDelta → withDeltaTicks
+        //? if >=26.1 {
+        return options.withDeltaTicks(0f);
+        //?} else {
+        /*return options.withTickDelta(0f);
         *///?}
     }
 }

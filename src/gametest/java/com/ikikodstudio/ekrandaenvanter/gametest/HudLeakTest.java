@@ -146,7 +146,7 @@ public final class HudLeakTest implements FabricClientGameTest {
 
     private static Path shot(ClientGameTestContext context, String name) {
         // Kısmi tik sabit: aksi halde el sallanması, bulutlar vb. gerçek zamana göre iki kare arasında değişir
-        return context.takeScreenshot(TestScreenshotOptions.of("sizinti-" + name).disableCounterPrefix().withDeltaTicks(0f));
+        return context.takeScreenshot(TestCompat.withFixedPartialTick(TestScreenshotOptions.of("sizinti-" + name).disableCounterPrefix()));
     }
 
     private static final class Diff {
