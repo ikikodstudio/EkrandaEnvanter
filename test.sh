@@ -3,6 +3,7 @@
 #   ./test.sh          → dil dosyası + sabit metin denetimi, JUnit, derleme
 #   ./test.sh client   → geliştirme istemcisini açar (gradlew runClient, çalışma klasörü ./run)
 #   ./test.sh gametest [düğüm] → otomatik istemci testi + ekran görüntüleri (build/ekran-goruntuleri/<düğüm>/)
+#   ./test.sh gametest-max <düğüm> → aynı test, grubun jar'ı grubun EN YÜKSEK Minecraft sürümünde
 set -euo pipefail
 cd "$(dirname "$0")"
 source scripts/ortam.sh
@@ -117,8 +118,33 @@ PY
         echo "Ekran görüntüleri:"
         ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
         ;;
+    gametest-max)
+        # Grubun dağıtılacak jar'ını (en düşük sürüme karşı derlenmiş) grubun EN YÜKSEK sürümünde dener.
+        # stonecutter.properties.toml: [düğüm] test.max_mc ve test.max_fabric_api. Geçici "<düğüm>-max" düğümü
+        # yalnızca bu komut sırasında vardır (settings.gradle.kts).
+        read -r max_mc max_api < <(python3 -I - "$dugum" <<'PY'
+import sys, tomllib
+bolum = tomllib.load(open("stonecutter.properties.toml", "rb")).get(sys.argv[1], {})
+test = bolum.get("test", {})
+if "max_mc" not in test or "max_fabric_api" not in test:
+    sys.exit(f"HATA: [{sys.argv[1]}] bölümünde test.max_mc / test.max_fabric_api yok (grubun tek sürümü mü?)")
+print(test["max_mc"], test["max_fabric_api"])
+PY
+        )
+        echo "==> $dugum jar'ı, Minecraft $max_mc üzerinde (Fabric API $max_api)"
+        ./gradlew ":$dugum:build"
+        # Yapılandırma, az önce derlenen jar'ı okur: önbelleğe alınmış yapılandırma kullanılmasın
+        ./gradlew --no-configuration-cache -Pekranda.maxOf="$dugum" -Pekranda.maxMc="$max_mc" \
+            -Pekranda.maxFabricApi="$max_api" ":$dugum-max:runClientGameTest"
+        hedef="build/ekran-goruntuleri/$dugum-max-$max_mc"
+        rm -rf "$hedef" && mkdir -p "$hedef"
+        cp versions/"$dugum"-max/build/run/clientGameTest/screenshots/*.png "$hedef"/ 2>/dev/null || true
+        echo
+        echo "Ekran görüntüleri:"
+        ls -1 "$PWD/$hedef"/*.png 2>/dev/null || echo "   (bulunamadı)"
+        ;;
     *)
-        echo "Kullanım: ./test.sh [check|client|gametest] [düğüm]" >&2
+        echo "Kullanım: ./test.sh [check|client|gametest|gametest-max] [düğüm]" >&2
         exit 2
         ;;
 esac

@@ -20,6 +20,7 @@ stonecutter {
     create(rootProject) {
         // Düğüm adı = "<mc>-<yükleyici>". v0.2'de diğer gruplar buraya eklenecek (PLAN.md §2.1).
         version("26.4-fabric", "26.4")
+        version("26.3-fabric", "26.3")
         version("26.2-fabric", "26.2")
         vcsVersion = "26.2-fabric"
 

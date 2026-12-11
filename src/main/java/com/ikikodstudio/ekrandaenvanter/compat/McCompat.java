@@ -69,8 +69,8 @@ public final class McCompat {
         if (category == null) {
             category = KeyMapping.Category.register(id("main"));
         }
-        // 26.4: InputConstants.Type.KEYSYM → KEYBOARD
-        //? if >=26.4 {
+        // 26.3: InputConstants.Type.KEYSYM → KEYBOARD (SDL'e geçiş)
+        //? if >=26.3 {
         /*InputConstants.Type type = InputConstants.Type.KEYBOARD;
         *///?} else {
         InputConstants.Type type = InputConstants.Type.KEYSYM;
