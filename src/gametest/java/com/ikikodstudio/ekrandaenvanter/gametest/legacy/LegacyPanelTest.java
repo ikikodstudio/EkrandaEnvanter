@@ -150,8 +150,11 @@ final class LegacyPanelTest {
 
     /** Yanıp sönmenin istenen evresi başlayınca çeker ({@code on}: kırmızı kare yanık). */
     private static void blinkScreenshot(LegacyContext ctx, String name, boolean on) {
+        if (com.ikikodstudio.ekrandaenvanter.gametest.ScreenshotAreas.APPEARANCE_RUN) {
+            ctx.waitTicks(com.ikikodstudio.ekrandaenvanter.gametest.ScreenshotAreas.SETTLE_TICKS);
+        }
         ctx.waitFor(mc -> Blink.isOn(McCompat.millis()) != on, "yanıp sönme evresi");
         ctx.waitFor(mc -> Blink.isOn(McCompat.millis()) == on, "yanıp sönme evresi");
-        ctx.screenshot(name); // evre 250 ms; screenshot() iki kare bekleyip son kareyi alır (~30–60 ms)
+        ctx.screenshot(name, true); // evre 250 ms; screenshot() iki kare bekleyip son kareyi alır (~30–60 ms)
     }
 }

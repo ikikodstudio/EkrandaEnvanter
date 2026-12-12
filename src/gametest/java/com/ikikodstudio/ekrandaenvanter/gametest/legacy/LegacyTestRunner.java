@@ -1,5 +1,6 @@
 package com.ikikodstudio.ekrandaenvanter.gametest.legacy;
 
+import com.ikikodstudio.ekrandaenvanter.gametest.ScreenshotAreas;
 import com.ikikodstudio.ekrandaenvanter.gametest.compat.LegacyCompat;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -105,7 +106,7 @@ public final class LegacyTestRunner implements ClientModInitializer {
             LegacySettingsTest.run(ctx);
             LOG.info("[eski-test] ayar ekranı testi geçti");
             // ./test.sh gorunus: v0.2.0 jar'ında ObjectShare yok
-            if (!Boolean.getBoolean("ekranda.referans")) {
+            if (!ScreenshotAreas.APPEARANCE_RUN) {
                 LegacyDrawnShareTest.run(ctx);
                 LOG.info("[eski-test] çizilen alanlar (ObjectShare) testi geçti");
             }

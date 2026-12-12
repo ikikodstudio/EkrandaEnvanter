@@ -194,15 +194,34 @@ public final class PanelScreenshotTest implements FabricClientGameTest {
     private static void screenshot(ClientGameTestContext context, String name) {
         context.runOnClient(TestCompat::clearToastsAndChat);
         context.waitTick();
-        context.takeScreenshot(TestScreenshotOptions.of(String.format("%02d-%s", ++counter, name)).disableCounterPrefix());
+        shot(context, String.format("%02d-%s", ++counter, name), false);
+    }
+
+    /**
+     * Görüntü + yanına alanlar dosyası (ScreenshotAreas). ./test.sh gorunus kipinde kısmi tik sabitlenir ve aynı karede
+     * paneller kapalı ikinci bir görüntü çekilir (SettingsScreenTest de kullanır).
+     */
+    static void shot(ClientGameTestContext context, String name, boolean blinkControlled) {
+        if (ScreenshotAreas.APPEARANCE_RUN && !blinkControlled) context.waitTicks(ScreenshotAreas.SETTLE_TICKS);
+        TestScreenshotOptions options = TestScreenshotOptions.of(name).disableCounterPrefix();
+        java.nio.file.Path png = context.takeScreenshot(
+                ScreenshotAreas.APPEARANCE_RUN ? TestCompat.withFixedPartialTick(options) : options);
+        ScreenshotAreas.write(png, context.computeOnClient(mc -> ScreenshotAreas.describe(mc, blinkControlled)));
+        if (ScreenshotAreas.APPEARANCE_RUN) {
+            boolean[] saved = context.computeOnClient(mc -> ScreenshotAreas.hidePanels());
+            context.takeScreenshot(TestCompat.withFixedPartialTick(
+                    TestScreenshotOptions.of(name + ".kapali").disableCounterPrefix()));
+            context.runOnClient(mc -> ScreenshotAreas.restorePanels(saved));
+        }
     }
 
     /** Yanıp sönmenin istenen evresi başlayınca çeker ({@code on}: kırmızı kare yanık). */
     private static void blinkScreenshot(ClientGameTestContext context, String name, boolean on) {
         context.runOnClient(TestCompat::clearToastsAndChat);
+        if (ScreenshotAreas.APPEARANCE_RUN) context.waitTicks(ScreenshotAreas.SETTLE_TICKS);
         context.waitFor(mc -> Blink.isOn(McCompat.millis()) != on);
         context.waitFor(mc -> Blink.isOn(McCompat.millis()) == on);
-        context.takeScreenshot(TestScreenshotOptions.of(String.format("%02d-%s", ++counter, name)).disableCounterPrefix());
+        shot(context, String.format("%02d-%s", ++counter, name), true);
     }
 
     private static void check(boolean condition, String message) {

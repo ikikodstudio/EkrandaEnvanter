@@ -71,8 +71,9 @@ fabricApi {
     }
 }
 
-// ./test.sh gorunus: v0.2.0 jar'ıyla aynı testler (yeni ObjectShare testi hariç), görüntüler karşılaştırılır
-val referenceRun = providers.gradleProperty("ekranda.referans").orNull == "true"
+// ./test.sh gorunus: v0.2.0 jar'ı ve şimdiki jar aynı testlerle (yeni ObjectShare testi hariç); her görüntünün yanına
+// aynı karede paneller kapalı bir görüntü de çekilir (gametest/ScreenshotAreas), görüntüler karşılaştırılır
+val appearanceRun = providers.gradleProperty("ekranda.gorunus").orNull == "true"
 
 // 1.21–1.21.3'te Fabric'in oyun testi API'si yok: yerine gametest/legacy düzeneği derlenir (ikisi birden derlenmez)
 val legacyGameTest = sc.current.parsed < "1.21.4"
@@ -102,8 +103,8 @@ loom {
     // Oyun testinde mod yüklenemezse (ör. sürüm aralığı tutmuyor) Loader hata penceresi açıp beklemesin, çıksın
     runConfigs.matching { it.name == "clientGameTest" }.configureEach {
         vmArg("-Dfabric.noGui=true")
-        // ./test.sh gorunus: v0.2.0 jar'ında ObjectShare yok; o test atlanır (eski düzenek bu özelliği okur)
-        if (referenceRun) vmArg("-Dekranda.referans=true")
+        // ./test.sh gorunus kipi (bkz. appearanceRun); eski düzenek ve ScreenshotAreas bu özelliği okur
+        if (appearanceRun) vmArg("-Dekranda.gorunus=true")
     }
 }
 
@@ -136,7 +137,7 @@ tasks {
 
     named<ProcessResources>("processGametestResources") {
         val tests = (listOf("HudLeakTest", "PanelScreenshotTest", "SettingsScreenTest")
-                + (if (referenceRun) listOf() else listOf("DrawnShareTest")))
+                + (if (appearanceRun) listOf() else listOf("DrawnShareTest")))
             .joinToString(", ") { "\"com.ikikodstudio.ekrandaenvanter.gametest.$it\"" }
         // preLaunch: yalnızca testte, test penceresi öne gelmesin (gametest/WindowFocusSetup + mixin/WindowFocusMixin)
         val preLaunch = "\"preLaunch\": [\"com.ikikodstudio.ekrandaenvanter.gametest.WindowFocusSetup\"], "

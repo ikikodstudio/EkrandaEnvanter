@@ -3,6 +3,7 @@ package com.ikikodstudio.ekrandaenvanter.gametest.legacy;
 import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.ikikodstudio.ekrandaenvanter.compat.McCompat;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
+import com.ikikodstudio.ekrandaenvanter.gametest.ScreenshotAreas;
 import com.ikikodstudio.ekrandaenvanter.gametest.compat.LegacyCompat;
 import com.ikikodstudio.ekrandaenvanter.hud.HudRenderer;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -145,13 +146,37 @@ final class LegacyContext {
 
     /** Bildirim ve sohbeti temizler, sonra numaralı görüntü kaydeder (ör. 01-envanter-dolu.png). */
     Path screenshot(String name) {
-        return screenshotNamed(String.format("%02d-%s", ++counter, name));
+        return screenshot(name, false);
+    }
+
+    /** {@code blinkControlled}: yanıp sönmenin bilinen evresinde çekiliyor (bkz. ScreenshotAreas). */
+    Path screenshot(String name, boolean blinkControlled) {
+        return screenshotNamed(String.format("%02d-%s", ++counter, name), blinkControlled);
     }
 
     Path screenshotNamed(String name) {
+        return screenshotNamed(name, false);
+    }
+
+    Path screenshotNamed(String name, boolean blinkControlled) {
+        if (ScreenshotAreas.APPEARANCE_RUN && !blinkControlled) waitTicks(ScreenshotAreas.SETTLE_TICKS);
         run(LegacyCompat::clearToastsAndChat);
         waitFrames(2);
-        return save(grab(), name);
+        // Görüntü ve alanlar aynı karede (./test.sh gorunus)
+        record Shot(NativeImage image, String areas) {}
+        Shot shot = compute(m -> new Shot(Screenshot.takeScreenshot(m.getMainRenderTarget()),
+                ScreenshotAreas.describe(m, blinkControlled)));
+        Path png = save(shot.image(), name);
+        ScreenshotAreas.write(png, shot.areas());
+        if (ScreenshotAreas.APPEARANCE_RUN) {
+            // ./test.sh gorunus: paneller kapalı eş görüntü (bkz. ScreenshotAreas)
+            boolean[] saved = compute(m -> ScreenshotAreas.hidePanels());
+            waitFrames(2);
+            save(grab(), name + ".kapali");
+            run(m -> ScreenshotAreas.restorePanels(saved));
+            waitFrames(2);
+        }
+        return png;
     }
 
     /** Son çizilen karenin kopyası (çağıran kapatır). */

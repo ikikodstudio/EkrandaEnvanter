@@ -7,7 +7,7 @@
 #       (jar ../EkrandaBuyuler/dist/'ten YALNIZCA OKUNUR; EKRANDA_BUYULER_JAR = jar dosyası ya da EKRANDA_BUYULER_DIR =
 #       proje klasörü ile değiştirilebilir; git'e girmeyen yan-modlar/'a kopyalanır)
 #   ./test.sh gametest-max <düğüm> [birlikte] → grubun dağıtılacak jar'ı grubun EN YÜKSEK Minecraft sürümünde
-#   ./test.sh gorunus <düğüm> → v0.2.0 jar'ıyla aynı oyun testinin görüntüleri, şimdikilerle piksel piksel karşılaştırılır
+#   ./test.sh gorunus <düğüm> → v0.2.0 jar'ı ile şimdiki jar aynı oyun testinde; görüntüler piksel piksel karşılaştırılır
 #   ./test.sh tum-surumler → bütün düğümlerde check + gametest + max + birlikte + max+birlikte + görünüş, özet tablosu
 # Her oyun testinde ön plandaki uygulama saniyede bir okunur (lsappinfo, izin gerektirmez); test penceresi öne
 # gelirse çıktıda ve özette uyarı yazılır.
@@ -172,6 +172,7 @@ oyun_testi() {
     local hedef="build/ekran-goruntuleri/$ad"
     rm -rf "$hedef" && mkdir -p "$hedef"
     cp "$calisma"/screenshots/*.png "$hedef"/ 2>/dev/null || true
+    cp "$calisma"/screenshots/*.alanlar.txt "$hedef"/ 2>/dev/null || true  # ./test.sh gorunus için
     echo "Çizilen alanlar (ObjectShare):"
     grep -ho '\[cizilen\].*' "$calisma"/logs/latest.log 2>/dev/null | sed 's/^/   /' || echo "   (bulunamadı)"
     echo "Ekran görüntüleri: $hedef/ ($(ls -1 "$hedef"/*.png 2>/dev/null | wc -l | tr -d ' ') dosya)"
@@ -252,20 +253,31 @@ referans_hazirla() {
     (cd "$REFERANS" && shasum -a 256 -c SHA256SUMS.txt --quiet) || { echo "HATA: v0.2.0 jar'larının SHA-256'sı tutmuyor" >&2; return 1; }
 }
 
-# gorunus <düğüm>: aynı oyun testi v0.2.0 jar'ıyla (yeni ObjectShare testi hariç) → görüntüler şimdikilerle karşılaştırılır
+# gorunus <düğüm>: v0.2.0 jar'ı ile şimdiki jar aynı yoldan (jar'ı yükleyen "-max" düğümü, düğümün kendi Minecraft
+# sürümünde, yeni ObjectShare testi hariç aynı testler) çalıştırılır; ekran görüntüleri piksel piksel karşılaştırılır.
+# Bu kipte her görüntünün aynı karede paneller kapalı eşi de çekilir; karşılaştırma EE'nin görüntüye katkısını
+# (açık ↔ kapalı) iki sürüm arasında karşılaştırır, arkadaki dünyanın gerçek zamana bağlı farkları düşer
+# (kural: scripts/GorunusKarsilastir.java).
 gorunus() {
-    local d="$1" mc api jar simdi="build/ekran-goruntuleri/$1"
-    [ -d "$simdi" ] || { echo "HATA: önce ./test.sh gametest $d (karşılaştırılacak görüntüler: $simdi/)" >&2; return 1; }
+    local d="$1" mc api eski yeni
     referans_hazirla || return 1
     mc="${d%-fabric}"
     api="$(toml_oku "$d" deps.fabric_api)"
-    jar="$REFERANS/ekrandaenvanter-0.2.0+mc$(toml_oku "$d" mod.mc_title).jar"
-    [ -f "$jar" ] || { echo "HATA: $jar yok" >&2; return 1; }
-    echo "==> $d: v0.2.0 jar'ı ($(basename "$jar")), Minecraft $mc"
-    oyun_testi "$d-max" "$d-v0.2.0" --no-configuration-cache -Pekranda.maxOf="$d" -Pekranda.maxMc="$mc" \
-        -Pekranda.maxFabricApi="$api" -Pekranda.modJar="$PWD/$jar" -Pekranda.referans=true || return 1
+    eski="$REFERANS/ekrandaenvanter-0.2.0+mc$(toml_oku "$d" mod.mc_title).jar"
+    [ -f "$eski" ] || { echo "HATA: $eski yok" >&2; return 1; }
+    rm -rf versions/"$d"/build/libs
+    ./gradlew ":$d:build" || return 1
+    yeni="$(ls -1 versions/"$d"/build/libs/*.jar | grep -v -- '-sources\.jar$' | head -n 1)"
+    local tur jar
+    for tur in v0.2.0 simdiki; do
+        [ "$tur" = simdiki ] && jar="$yeni" || jar="$eski"
+        echo "==> $d, Minecraft $mc: $(basename "$jar") ($tur)"
+        oyun_testi "$d-max" "$d-gorunus-$tur" --no-configuration-cache -Pekranda.maxOf="$d" -Pekranda.maxMc="$mc" \
+            -Pekranda.maxFabricApi="$api" -Pekranda.modJar="$PWD/$jar" -Pekranda.gorunus=true || return 1
+    done
     echo "==> Görüntü karşılaştırması: v0.2.0 ↔ şimdiki"
-    "$JAVA_HOME/bin/java" scripts/GorunusKarsilastir.java "build/ekran-goruntuleri/$d-v0.2.0" "$simdi"
+    "$JAVA_HOME/bin/java" scripts/GorunusKarsilastir.java "build/ekran-goruntuleri/$d-gorunus-v0.2.0" \
+        "build/ekran-goruntuleri/$d-gorunus-simdiki"
 }
 
 # tum_surumler: her adım ayrı günlüğe yazılır; biri kalsa da sonrakiler sürer. Özet: build/tum-surumler/ozet.md

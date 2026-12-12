@@ -548,7 +548,7 @@ yalnızca üzerinde çalışılan düğüm, tam tur sonda.
 
 0. ✅ Dal `v0.3` (main'den), bu plan.
 1. ✅ `core/DrawnAreas` (alan hesabı, değişmez görüntü, `Publisher` = ObjectShare'e konan `Supplier`) + JUnit (18 yeni test).
-2. `hud/` toplama + `fabric/` `ObjectShare.put` (26.2'de). Sözleşme/oyun testleri, pencere odağı, `gametest-birlikte`,
+2. ✅ `hud/` toplama + `fabric/` `ObjectShare.put` (26.2'de). Sözleşme/oyun testleri, pencere odağı, `gametest-birlikte`,
    v0.2.0 görüntü karşılaştırması, `tum-surumler`.
 3. **Durma noktası (öneri):** 26.2 sonuçları + görüntüler gösterilir.
 4. Kalan düğümler yeniden eskiye: 26.4 → 26.3 → 26.1 → 1.21.11 → 1.21.9 → 1.21.6 → 1.21.4 → 1.21.2 → 1.21
@@ -607,6 +607,29 @@ EB 0.2.0 jar'ları yerelde. Gradle yine de bir şey indirmeye kalkarsa durulur v
 7. 26.2 bitince durulur (sonuçlar + ekran görüntüleri); onaydan sonra kalan 9 düğüme durmadan devam.
 - Okuyucu kuralları §9.2'ye eklendi. Her aşamada test geçince commit + `v0.3` dalına push; `main`'e birleştirme,
   etiket ve release onayla.
+
+
+### 9.9 İlerleme ve plan dışı notlar
+
+**26.2 ✅ (2026-12-12):** `check` 47 JUnit ✔; `gametest` ✔ (DrawnShare: anahtar, her kare, boş envanter, dağınık 4 yuva
+— eski EB kutusu 162×54 = 8748 px², yeni 4×18×18 = 1296 px² —, J/hepsi kapalı, %150/%50 taşınmış, efekt/ok, arka plan,
+düzenleyici + gerçek sürükleme, F1, piksel denetimi 4 yapılandırmada **0 px pay ile** tamam); `gametest-birlikte`
+(EB 0.2.0 jar'ı) ✔: EB yansıtmayla hatasız okudu; pencere hiçbirinde öne gelmedi.
+- F1: vanilya HUD'u bütünüyle atladığı için EE'nin çizimi çağrılmıyor → görüntü bayat kalıyor, `frame` duruyor
+  (belgelendiği gibi).
+- **Plan dışı (görünüş karşılaştırması yöntemi):** ilk denemede (geliştirme düğümü ↔ v0.2.0 jar'ı) farklar çıktı;
+  hepsi EE dışındaydı: gerçek zamana bağlı el animasyonu, Hız etkisinin görüş alanı geçişi, yerdeki eşya, rastgele
+  zıplayan kalpler; EE içinde yalnız büyülü elma parıltısı ve gerçek saate göre yanıp sönen miğfer. Paneller saydam
+  olduğundan arkadaki dünya panel piksellerini de etkiliyor. Son yöntem (`./test.sh gorunus`): v0.2.0 jar'ı ve
+  şimdiki jar **aynı yoldan** (jar yükleyen `-max` düğümü, düğümün kendi sürümü, aynı test kümesi) çalışır; bu kipte
+  her görüntüden önce 60 tik beklenir (sahne durulur) ve aynı karede paneller kapalı eş görüntü çekilir; test her
+  görüntünün yanına `*.alanlar.txt` (EE panel alanları, zamana bağlı kutular: parıltılı eşya / gerçek saate göre
+  yanıp sönen satır) yazar. Kural (`scripts/GorunusKarsilastir.java`): EE alanında zamana bağlı kutular dışında fark
+  → HATA; EE alanı dışı yalnız listelenir (EE'nin oraya çizmediğini `HudLeakTest` aynı çalışmalarda denetler).
+  Bozma denemesi: EE alanına boyanan 3×3 piksel FARK olarak yakalandı. 26.2 sonucu: 13/15 birebir aynı, 2 görüntüde
+  fark yalnız parıltılı elma yuvasında, 0 farklı.
+- Kullanıcı kararı (2026-12-12 gece): 26.2 durma noktası kaldırıldı; doğrudan `./test.sh tum-surumler` (en çok 2 tam
+  tur); görünüş farkı / EB 0.2.0 birlikte hatası / indirme / karar gerektiren durumda durulur.
 
 ---
 

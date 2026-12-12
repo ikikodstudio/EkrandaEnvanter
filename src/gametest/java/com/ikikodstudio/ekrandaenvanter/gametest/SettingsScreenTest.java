@@ -16,7 +16,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
@@ -277,7 +276,7 @@ public final class SettingsScreenTest implements FabricClientGameTest {
     private static void screenshot(ClientGameTestContext context, String name) {
         context.runOnClient(TestCompat::clearToastsAndChat);
         context.waitTick();
-        context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
+        PanelScreenshotTest.shot(context, name, false);
     }
 
     private static void check(boolean condition, String message) {
