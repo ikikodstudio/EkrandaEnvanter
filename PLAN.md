@@ -430,7 +430,7 @@ gerekmez, EE'nin de EB'yi.
   "frame":   1234L,           // Long; EE'nin HUD çizim sayacı, her çizimde +1 (0 = henüz çizilmedi)
   "screenWidth": 427, "screenHeight": 240,   // Integer; koordinatların ait olduğu GUI alanı
   "areas": [                  // List<Map<String,Object>>; o karede gerçekten çizilen alanlar, çizim sırasıyla
-    {"panel": "equipment_left", "part": "panel", "x": …, "y": …, "width": 42, "height": …},
+    {"panel": "equipment_left", "part": "panel", "x": 48, "y": 170, "width": 42, "height": 50},
     {"panel": "inventory", "part": "slot", "slot": 9,  "x": 133, "y": 94,  "width": 18, "height": 18},
     {"panel": "inventory", "part": "slot", "slot": 22, "x": 205, "y": 112, "width": 18, "height": 18},
     ...

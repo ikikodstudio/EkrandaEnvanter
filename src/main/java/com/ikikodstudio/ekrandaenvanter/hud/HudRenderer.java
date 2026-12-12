@@ -3,6 +3,7 @@ package com.ikikodstudio.ekrandaenvanter.hud;
 import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.ikikodstudio.ekrandaenvanter.compat.Canvas;
 import com.ikikodstudio.ekrandaenvanter.compat.McCompat;
+import com.ikikodstudio.ekrandaenvanter.core.DrawnAreas;
 import com.ikikodstudio.ekrandaenvanter.core.ModSettings;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
 import com.ikikodstudio.ekrandaenvanter.core.PanelPosition;
@@ -28,6 +29,8 @@ public final class HudRenderer {
     private final List<HudPanel> panels = new ArrayList<>();
     /** Son karede çizilen panellerin alanları (yerleşim düzenleyici ve oyun testindeki sızıntı denetimi için). */
     private final List<Rect> lastRects = new ArrayList<>();
+    /** O karede gerçekten çizilen alanlar; ObjectShare'e konan değer (PLAN.md §9.2). */
+    private final DrawnAreas.Publisher drawn = new DrawnAreas.Publisher();
     /** Yerleşim düzenleyici açıkken: kapalı ve içeriği olmayan paneller de yer tutucu olarak yerleşir. */
     private boolean preview;
 
@@ -43,13 +46,22 @@ public final class HudRenderer {
         return List.copyOf(lastRects);
     }
 
+    /** Başka modlara bildirilen değer (ObjectShare'e bir kez konur, her karede güncellenir). */
+    public DrawnAreas.Publisher drawn() {
+        return drawn;
+    }
+
     public void setPreview(boolean preview) {
         this.preview = preview;
     }
 
     public void render(Minecraft mc, Canvas canvas) {
         lastRects.clear();
-        if (mc.player == null || McCompat.isHudHidden(mc)) return;
+        DrawnAreas.Frame frame = new DrawnAreas.Frame(canvas.width(), canvas.height());
+        if (mc.player == null || McCompat.isHudHidden(mc)) {
+            drawn.publish(canvas.width(), canvas.height(), frame.areas());
+            return;
+        }
         ModSettings s = EkrandaEnvanter.settings();
         float scale = (float) s.hudScale;
         int background = s.backgroundColor();
@@ -67,6 +79,11 @@ public final class HudRenderer {
             PanelPosition.Point at = s.panel(panel.id()).position().resolve(canvas.width(), canvas.height(), w, h);
             lastRects.add(new Rect(panel.id(), at.x(), at.y(), w, h, placeholder));
             if (placeholder) continue;
+            // Çizimle aynı konum ve ölçek; çizim komutları değişmez
+            if (background != 0) {
+                frame.background(panel.id().key, at.x(), at.y(), scale, size.width(), size.height(), BACKGROUND_PAD);
+            }
+            panel.reportDrawn(frame, at.x(), at.y(), scale, w, h);
             canvas.push();
             canvas.translate(at.x(), at.y());
             canvas.scale(scale);
@@ -77,5 +94,6 @@ public final class HudRenderer {
             panel.render(mc, canvas);
             canvas.pop();
         }
+        drawn.publish(canvas.width(), canvas.height(), frame.areas());
     }
 }

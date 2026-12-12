@@ -106,11 +106,21 @@ it sends nothing to the server and only shows your own inventory.
 ./test.sh                  # language file checks + unit tests + build
 ./test.sh client           # development client (run/ folder)
 ./test.sh gametest [node]  # automated client test; screenshots in build/ekran-goruntuleri/
-./test.sh gametest-max <node>  # tests the group's jar on the group's highest Minecraft version
+./test.sh gametest-max <node> [birlikte]  # tests the group's jar on the group's highest Minecraft version
+./test.sh gametest-birlikte [node]  # with Ekranda Büyüler 0.2.0 loaded (jar read from ../EkrandaBuyuler/dist/)
+./test.sh gorunus <node>   # compares screenshots with v0.2.0 pixel by pixel
+./test.sh tum-surumler     # every node, summary table at the end
 ```
 
 Requires Java 25 (Gradle downloads Java 21 for 1.21.x by itself). Multi-version: [Stonecutter](https://stonecutter.kikugie.dev/).
 Detailed plan (Turkish): [PLAN.md](PLAN.md) · Changes: [CHANGELOG.md](CHANGELOG.md)
+
+### For other mods: drawn areas
+
+Since 0.3.0, Ekranda Envanter puts the areas it actually drew in the current frame (open panels and every occupied
+inventory slot) into Fabric Loader's `ObjectShare` under the key `ekrandaenvanter:drawn/v1`. The value uses plain
+Java types only, so another HUD mod can stay clear of these areas without adding a dependency.
+Format, reader rules and an example: [docs/objectshare.md](docs/objectshare.md).
 
 ## License
 

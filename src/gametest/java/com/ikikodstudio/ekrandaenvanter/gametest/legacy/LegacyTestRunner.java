@@ -104,6 +104,11 @@ public final class LegacyTestRunner implements ClientModInitializer {
             LOG.info("[eski-test] panel testi geçti");
             LegacySettingsTest.run(ctx);
             LOG.info("[eski-test] ayar ekranı testi geçti");
+            // ./test.sh gorunus: v0.2.0 jar'ında ObjectShare yok
+            if (!Boolean.getBoolean("ekranda.referans")) {
+                LegacyDrawnShareTest.run(ctx);
+                LOG.info("[eski-test] çizilen alanlar (ObjectShare) testi geçti");
+            }
 
             // Fabric'in oyun testiyle aynı çıkış: önce bağlantı, sonra dünya. Tek görevde yapılır, çünkü disconnect()
             // istemcinin bekleyen görevlerini siler (o sırada kuyruğa giren bekleme görevi hiç dönmezdi).

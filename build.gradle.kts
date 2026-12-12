@@ -41,10 +41,17 @@ dependencies {
     if (maxOf != null) {
         // Grubun dağıtılacak jar'ı (önce test.sh derler). 1.21.x'te Loom onu Mojang adlarına çevirir;
         // oyuncunun oyununda Fabric Loader'ın yaptığı da budur.
-        val modJar = rootProject.file("versions/$maxOf/build/libs").listFiles()
-            ?.singleOrNull { it.name.endsWith(".jar") && !it.name.endsWith("-sources.jar") }
+        // -Pekranda.modJar: başka bir jar (./test.sh gorunus: v0.2.0 jar'ı, görüntü karşılaştırması için)
+        val modJar = providers.gradleProperty("ekranda.modJar").orNull?.let { file(it) }
+            ?: rootProject.file("versions/$maxOf/build/libs").listFiles()
+                ?.singleOrNull { it.name.endsWith(".jar") && !it.name.endsWith("-sources.jar") }
             ?: error("versions/$maxOf/build/libs içinde tek bir mod jar'ı bekleniyordu; önce :$maxOf:build çalıştır")
         modImplementation(files(modJar))
+    }
+    // Birlikte test (./test.sh gametest-birlikte): git'e girmeyen yan-modlar/ klasöründeki jar'lar (Ekranda Büyüler
+    // 0.2.0) yalnızca -Pekranda.yanModlar=true ile yüklenir; jar'a girmez
+    if (providers.gradleProperty("ekranda.yanModlar").orNull == "true") {
+        modLocalRuntime(fileTree(rootProject.file("yan-modlar")) { include("*.jar") })
     }
 
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
@@ -63,6 +70,9 @@ fabricApi {
         eula = false                   // EULA kullanıcı adına kabul edilmez (tek oyunculu testte gerekmez)
     }
 }
+
+// ./test.sh gorunus: v0.2.0 jar'ıyla aynı testler (yeni ObjectShare testi hariç), görüntüler karşılaştırılır
+val referenceRun = providers.gradleProperty("ekranda.referans").orNull == "true"
 
 // 1.21–1.21.3'te Fabric'in oyun testi API'si yok: yerine gametest/legacy düzeneği derlenir (ikisi birden derlenmez)
 val legacyGameTest = sc.current.parsed < "1.21.4"
@@ -92,6 +102,8 @@ loom {
     // Oyun testinde mod yüklenemezse (ör. sürüm aralığı tutmuyor) Loader hata penceresi açıp beklemesin, çıksın
     runConfigs.matching { it.name == "clientGameTest" }.configureEach {
         vmArg("-Dfabric.noGui=true")
+        // ./test.sh gorunus: v0.2.0 jar'ında ObjectShare yok; o test atlanır (eski düzenek bu özelliği okur)
+        if (referenceRun) vmArg("-Dekranda.referans=true")
     }
 }
 
@@ -123,9 +135,12 @@ tasks {
     }
 
     named<ProcessResources>("processGametestResources") {
-        val tests = listOf("HudLeakTest", "PanelScreenshotTest", "SettingsScreenTest")
+        val tests = (listOf("HudLeakTest", "PanelScreenshotTest", "SettingsScreenTest")
+                + (if (referenceRun) listOf() else listOf("DrawnShareTest")))
             .joinToString(", ") { "\"com.ikikodstudio.ekrandaenvanter.gametest.$it\"" }
-        val entrypoints = if (legacyGameTest)
+        // preLaunch: yalnızca testte, test penceresi öne gelmesin (gametest/WindowFocusSetup + mixin/WindowFocusMixin)
+        val preLaunch = "\"preLaunch\": [\"com.ikikodstudio.ekrandaenvanter.gametest.WindowFocusSetup\"], "
+        val entrypoints = preLaunch + if (legacyGameTest)
             "\"client\": [\"com.ikikodstudio.ekrandaenvanter.gametest.legacy.LegacyTestRunner\"]"
         else "\"fabric-client-gametest\": [$tests]"
         inputs.property("entrypoints", entrypoints)

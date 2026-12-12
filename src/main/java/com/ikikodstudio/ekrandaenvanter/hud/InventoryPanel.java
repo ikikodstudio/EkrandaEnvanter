@@ -1,6 +1,7 @@
 package com.ikikodstudio.ekrandaenvanter.hud;
 
 import com.ikikodstudio.ekrandaenvanter.compat.Canvas;
+import com.ikikodstudio.ekrandaenvanter.core.DrawnAreas;
 import com.ikikodstudio.ekrandaenvanter.core.PanelId;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,6 +30,18 @@ public final class InventoryPanel implements HudPanel {
     public Size prepare(Minecraft mc, Canvas canvas) {
         inventory = mc.player.getInventory();
         return size;
+    }
+
+    /** Yalnızca dolu yuvalar (simge + adet yazısı ve gölgesi: yuva başına 18×18). */
+    @Override
+    public void reportDrawn(DrawnAreas.Frame frame, int x, int y, double scale, int width, int height) {
+        for (int row = 0; row < ROWS; row++) {
+            for (int col = 0; col < COLUMNS; col++) {
+                int slot = FIRST_SLOT + row * COLUMNS + col;
+                if (inventory.getItem(slot).isEmpty()) continue;
+                frame.slot(id().key, slot, x, y, scale, col * Style.SLOT, row * Style.SLOT, Style.SLOT);
+            }
+        }
     }
 
     @Override

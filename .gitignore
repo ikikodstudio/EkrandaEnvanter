@@ -9,6 +9,9 @@ versions/*/logs/
 versions/*/run/
 dist/
 
+# Birlikte test için başka modların jar'ları (./test.sh gametest-birlikte); depoya girmez
+yan-modlar/
+
 # Geliştirme istemcisinin çalışma klasörü (dünyalar, ayarlar, günlükler)
 run/
 

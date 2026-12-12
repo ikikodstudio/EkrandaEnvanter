@@ -103,11 +103,21 @@ sunucuya hiçbir şey göndermez ve yalnızca senin kendi envanterini gösterir.
 ./test.sh                  # dil dosyası denetimleri + birim testleri + derleme
 ./test.sh client           # geliştirme istemcisi (run/ klasörü)
 ./test.sh gametest [düğüm] # otomatik istemci testi; ekran görüntüleri build/ekran-goruntuleri/
-./test.sh gametest-max <düğüm>  # grubun jar'ını grubun en yüksek Minecraft sürümünde dener
+./test.sh gametest-max <düğüm> [birlikte]  # grubun jar'ını grubun en yüksek Minecraft sürümünde dener
+./test.sh gametest-birlikte [düğüm]  # Ekranda Büyüler 0.2.0 yüklüyken (jar ../EkrandaBuyuler/dist/'ten okunur)
+./test.sh gorunus <düğüm>  # v0.2.0 ile ekran görüntülerini piksel piksel karşılaştırır
+./test.sh tum-surumler     # bütün düğümler, sonda özet tablosu
 ```
 
 Java 25 gerekir (1.21.x için Java 21'i Gradle kendisi indirir). Çoklu sürüm: [Stonecutter](https://stonecutter.kikugie.dev/).
 Ayrıntılı plan: [PLAN.md](PLAN.md) · Değişiklikler: [CHANGELOG.md](CHANGELOG.md)
+
+### Diğer modlar için: çizilen alanlar
+
+0.3.0'dan itibaren Ekranda Envanter o karede ekrana gerçekten çizdiği alanları (açık paneller ve envanterde dolu her
+yuva) Fabric Loader'ın `ObjectShare`'ine koyar: anahtar `ekrandaenvanter:drawn/v1`. Değer yalnızca Java'nın kendi
+türlerinden oluşur; başka bir HUD modu bağımlılık eklemeden bu alanlardan kaçabilir.
+Biçim, okuyucu kuralları ve örnek: [docs/objectshare.md](docs/objectshare.md).
 
 ## Lisans
 

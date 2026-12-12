@@ -3,6 +3,7 @@ package com.ikikodstudio.ekrandaenvanter.fabric;
 import com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter;
 import com.ikikodstudio.ekrandaenvanter.compat.GuiCanvas;
 import com.ikikodstudio.ekrandaenvanter.compat.McCompat;
+import com.ikikodstudio.ekrandaenvanter.core.DrawnAreas;
 import com.ikikodstudio.ekrandaenvanter.input.ModKeys;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -45,6 +46,19 @@ public final class EkrandaEnvanterFabric implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(ModKeys::tick);
 
         registerHud();
+        shareDrawnAreas();
+    }
+
+    /**
+     * Başka modlar (ör. Ekranda Büyüler) için o karede çizilen alanlar: ObjectShare'e bir kez konan
+     * {@code Supplier<Map<String, Object>>} (biçim: PLAN.md §9.2, docs/objectshare.md).
+     */
+    private static void shareDrawnAreas() {
+        Object previous = FabricLoader.getInstance().getObjectShare().put(DrawnAreas.KEY, EkrandaEnvanter.HUD.drawn());
+        if (previous != null) {
+            EkrandaEnvanter.LOGGER.warn("[{}] ObjectShare anahtarı {} zaten doluydu; değiştirildi.",
+                    EkrandaEnvanter.MOD_ID, DrawnAreas.KEY);
+        }
     }
 
     /** Panelleri çizer (1.21–1.21.3'te fabric/mixin/GuiMixin de çağırır). */
