@@ -547,7 +547,7 @@ yalnızca üzerinde çalışılan düğüm, tam tur sonda.
 ### 9.5 Aşamalar (her aşama `./test.sh` + o düğümün oyun testleri geçince commit + `v0.3` dalına push)
 
 0. ✅ Dal `v0.3` (main'den), bu plan.
-1. `core/DrawnAreas` + JUnit.
+1. ✅ `core/DrawnAreas` (alan hesabı, değişmez görüntü, `Publisher` = ObjectShare'e konan `Supplier`) + JUnit (18 yeni test).
 2. `hud/` toplama + `fabric/` `ObjectShare.put` (26.2'de). Sözleşme/oyun testleri, pencere odağı, `gametest-birlikte`,
    v0.2.0 görüntü karşılaştırması, `tum-surumler`.
 3. **Durma noktası (öneri):** 26.2 sonuçları + görüntüler gösterilir.
