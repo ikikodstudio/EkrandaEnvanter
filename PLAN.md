@@ -21,6 +21,7 @@ Depoya oyun dokusu konmaz; yalnızca kendi çizdiğimiz mod ikonu (`icon.png`) b
 |---|---|
 | **v0.1** | Yalnızca **26.2** (`"minecraft": "~26.2"`). Bu jar 26.2.x dışında yüklenmez. |
 | **v0.2** | 1.21 → o günkü en yeni kararlı sürüm (bugün: **26.4**). Aşağıdaki 11 grup. |
+| **v0.3** | Aynı 10 jar. Fabric `ObjectShare` ile çizilen alanların başka modlara bildirilmesi (§9). Görünüş değişmez. |
 | sonra | NeoForge (isteğe bağlı). Yapı buna engel olmayacak şekilde kuruluyor (bkz. §4). |
 
 ### 2.1 Sürüm grupları (v0.2)
@@ -394,6 +395,221 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 
 ---
 
+## 9. v0.3.0 planı: ObjectShare ile "çizilen alanlar" (2026-12-12, onaylandı; kararlar §9.8)
+
+**Amaç:** Ekranda Büyüler (EB, `../EkrandaBuyuler`) bugün bu modun panel bilgisini yansıtmayla okuyor
+(`EkrandaEnvanter.HUD.lastRects()`, bkz. EB `PLAN.md` §5.2, §11.6 ve `compat/InventoryModPanels`) ve envanter
+panelinde dolu yuvaların **dikdörtgen sınırını** kendisi hesaplıyor (`core/InventoryArea`): dağınık envanterde aradaki
+boş yerler de dolu sayılıyor, EE'nin yuva düzeni (9×3, 18 px, 160×52) EB'nin içine gömülü. v0.3.0'da EE, o karede
+**gerçekten çizdiği** her alanı Fabric Loader'ın `ObjectShare`'ine koyar; EB (kendi v0.3'ünde, sonra) oradan okur.
+
+**Kesin sınırlar:** EE'nin görünüşü ve davranışı hiç değişmez (yeni ayar, yeni tuş, yeni metin yok; dil dosyaları
+değişmez). EB'de şimdi hiçbir şey değişmez. İş `v0.3` dalında; `main`'e birleştirme ve release kullanıcı onayıyla.
+
+### 9.1 ObjectShare (Fabric Loader 0.20.1 kaynağından okundu)
+
+- `FabricLoader.getInstance().getObjectShare()`: iş parçacığı güvenli (eşzamanlı) bir `String → Object` tablosu.
+  Anahtar kuralı yalnızca `modid:altanahtar` (ilk `:` başta ya da sonda olamaz); `/` serbest.
+- `whenAvailable(anahtar, tüketici)` **yalnızca bir kez** tetiklenir (değer sonradan değişse de). Bu yüzden değer her
+  karede yeniden konmaz; **bir kez** konan bir `Supplier` her karede yeni anlık görüntüyü döndürür (9.2).
+- Hedeflenen en düşük loader (0.15.11) dahil bütün gruplarda var (API 0.12'den beri; 1. aşamada her düğümde derlenerek
+  ve oyun testiyle doğrulanır, ayrıca indirme gerekmez).
+
+### 9.2 Anahtar ve değer biçimi (v1)
+
+**Anahtar:** `ekrandaenvanter:drawn/v1`
+
+**Değer:** `java.util.function.Supplier<Map<String, Object>>`. İstemci başlarken (`onInitializeClient`) **bir kez**
+konur. `get()` son çizilen karenin **değişmez** anlık görüntüsünü döndürür (hesaplama yok, yalnızca `volatile`
+okuma). Görüntüdeki her şey JDK türüdür (`Map`, `List`, `String`, `Integer`, `Long`); EB'nin EE sınıflarını görmesi
+gerekmez, EE'nin de EB'yi.
+
+```
+{
+  "version": 1,               // Integer; anahtardaki sürümle aynı
+  "frame":   1234L,           // Long; EE'nin HUD çizim sayacı, her çizimde +1 (0 = henüz çizilmedi)
+  "screenWidth": 427, "screenHeight": 240,   // Integer; koordinatların ait olduğu GUI alanı
+  "areas": [                  // List<Map<String,Object>>; o karede gerçekten çizilen alanlar, çizim sırasıyla
+    {"panel": "equipment_left", "part": "panel", "x": …, "y": …, "width": 42, "height": …},
+    {"panel": "inventory", "part": "slot", "slot": 9,  "x": 133, "y": 94,  "width": 18, "height": 18},
+    {"panel": "inventory", "part": "slot", "slot": 22, "x": 205, "y": 112, "width": 18, "height": 18},
+    ...
+  ]
+}
+```
+
+Kurallar:
+- Koordinatlar **GUI pikseli** (ölçeklenmiş arayüz alanı, sol üst köken), `width`/`height` > 0, ekran içine kırpılır.
+- `panel` = `PanelId.key` (`inventory`, `equipment_left`, `equipment_right`, `effects`, `arrows`, `empty_slots`;
+  zaten ayar dosyası anahtarı, değişmez).
+- `part`:
+  - `slot` — yalnızca envanter paneli: **dolu** her yuva için bir kutu; `slot` = envanter yuva numarası (9–35).
+    Kutu ölçeksiz 18×18 (16 px simge + sağ alttaki adet yazısı ve gölgesi; dayanıklılık çubuğu ve bekleme
+    örtüsü bunun içinde). Ölçekli: `x0 = px + floor(sütun·18·s)`, `x1 = px + ceil((sütun·18+18)·s)` (y aynı).
+    Son sütun/satırda kutu panel alanını en çok 2·s px aşar (adet gölgesi gerçekten oraya çizilir).
+  - `panel` — envanter dışındaki paneller: panelin `lastRects()`'teki alanının aynısı (ekipman sütunları boş
+    yuvada siluet çizdiği için her zaman dolu sayılır; efekt/ok paneli içerik yokken zaten çizilmez).
+  - `background` — yalnızca "arka plan koyuluğu" > 0 iken: panelin 2 px taşan arka planı
+    (`px + floor(−2·s)` … `px + ceil((w+2)·s)`). Varsayılan 0 olduğu için normalde hiç yoktur (soru 2).
+- **Kapalı panel**, içeriği olmayan panel, **boş envanter**: hiçbir öğe yok. Yerleşim düzenleyicinin yer tutucuları
+  (`placeholder`) hiçbir zaman bildirilmez. Oyuncu yok / F1 kontrolü (`McCompat.isHudHidden`) → `areas` boş liste.
+- **Taşınmış / büyütülmüş panel:** alanlar çizimle aynı hesaptan (`PanelPosition.resolve` + HUD ölçeği) gelir.
+- Okuyucu bilinmeyen anahtarları ve bilinmeyen `part` değerlerini **yok saymalıdır** (v1 içinde yalnızca yeni,
+  isteğe bağlı anahtar eklenebilir). Uyumsuz değişiklik → yeni anahtar `ekrandaenvanter:drawn/v2`; v1 en az bir
+  ara sürüm daha birlikte konur.
+- `frame`: EE'nin çizim işlevi o karede hiç çağrılmazsa (ör. vanilya HUD'u bütünüyle atladığında) görüntü bir önceki
+  karede kalır; okuyucu bunu `frame`'in değişmemesinden anlayabilir. (EB de aynı HUD geçişinde çizildiği için pratikte
+  sorun değil; belgeye yazılır.)
+
+**Okuyucu kuralları** (kullanıcı kararı; `docs/objectshare.md`'de de aynen):
+- Sayılar `Number` olarak okunur (`((Number) v).intValue()`); `Integer`/`Long`'a doğrudan dönüştürme yapılmaz.
+- `screenWidth`/`screenHeight` o anki GUI boyutuyla uyuşmuyorsa görüntü bayattır (pencere boyutu ya da GUI ölçeği
+  değişmiş): okuyucu o kareyi yok sayar ve kendi eski yöntemine düşer.
+- Okuyucu aynı HUD geçişinde EE'den önce çiziliyorsa bir kare geriden gelir; bu beklenen davranıştır.
+- `Supplier.get()` hiçbir zaman `null` döndürmez ve istisna fırlatmaz (henüz çizilmediyse `frame = 0`, `areas` boş
+  liste; JUnit ile denetlenir). Okuyucu yine de çağrıyı `try/catch` içine alır (belgedeki örnekte de böyle).
+
+**Kodun yeri** (CLAUDE.md kurallarına göre):
+- `core/DrawnAreas` (saf Java, JUnit): yuva/arka plan kutusu hesabı, ekrana kırpma, anlık görüntüyü değişmez
+  `Map`/`List` olarak kurma, `KEY`/`VERSION` sabitleri.
+- `hud/HudRenderer`: aynı döngüde, **çizim komutlarına dokunmadan**, çizilen alanları toplar ve son görüntüyü
+  `volatile` alanda tutar. `HudPanel`'e varsayılan yöntem (`panel` parçası); `InventoryPanel` dolu yuvaları
+  `prepare` içinde bildirir. `lastRects()` ve `Rect` **olduğu gibi kalır** (9.3).
+- `fabric/EkrandaEnvanterFabric.onInitializeClient`: `getObjectShare().put(KEY, supplier)` (yükleyiciye özel kod
+  yalnızca `fabric/`'te). Sürüm koşulu gerekmez.
+
+### 9.3 Uyumluluk
+
+Eski EB (v0.2.0) yansıtmayla şunları okur; **hiçbiri değişmez** ve oyun testi korur:
+- sınıf `com.ikikodstudio.ekrandaenvanter.EkrandaEnvanter`, `public static` alan `HUD`;
+- `HUD`'un sınıfında argümansız `public` `lastRects()` → `java.util.List`;
+- öğelerde `public` `id()`, `x()`, `y()`, `width()`, `height()` (`int`), `placeholder()` (`boolean`)
+  (`HudRenderer.Rect` kaydı, `public`);
+- `String.valueOf(id())` envanter için `"INVENTORY"` (`PanelId` sabit adı; `toString` ezilmez);
+- anlam: envanter alanı = tam panel (`ceil(160·s)×ceil(52·s)`), yuvalar 9–35 satır satır 9×3, 18 px aralık;
+  yer tutucular yalnızca önizlemede ve `placeholder = true`.
+
+| # | Karışım | Ne olur | Nerede denenir |
+|---|---|---|---|
+| 1 | yeni EE 0.3 + yeni EB (0.3, sonra) | EB `whenAvailable` + her karede `Supplier.get()`; yansıtma kullanılmaz | EE'de: yalnız JDK türleriyle okuyan sahte okuyucu (oyun testi). Gerçeği EB v0.3'te. |
+| 2 | yeni EE 0.3 + eski EB 0.2.0 | EB yansıtmayla okur, yeni anahtarı bilmez; bugünkü davranış aynen | EE'de: eski okuyucu sözleşme testi + **gerçek EB 0.2.0 jar'ıyla** birlikte testi (her düğüm) |
+| 3 | eski EE 0.2.0 + yeni EB | anahtar yok → EB yansıtmaya düşer | EB v0.3'ün işi (EE'de değişiklik yok) |
+| 4 | yalnız EE 0.3 | anahtar konur, kimse okumaz; uyarı/günlük yok, görünüş aynı | EE'nin bütün oyun testleri + v0.2.0 görüntüleriyle piksel karşılaştırması |
+
+### 9.4 Test planı (10 düğümün hepsinde, ayrıca `gametest-max`)
+
+**JUnit (`./test.sh check`):** `DrawnAreasTest` — ölçek 0.5/1/1.5/2'de yuva kutusu (floor/ceil), son sütun taşması,
+arka plan kutusu, ekrana kırpma, boş giriş → boş liste, görüntünün değişmezliği (`UnsupportedOperationException`),
+anahtar biçimi (`modid:` öneki), sürüm sabiti.
+
+**Oyun testi** — yeni `DrawnShareTest` (1.21.4+) ve eşi `gametest/legacy/LegacyDrawnShareTest` (1.21–1.21.3).
+Okuma yalnızca `ObjectShare` + `Map`/`List`/`Integer` ile yapılır (EE sınıfı kullanılmaz; karışım 1'in benzeri).
+Beklenen değerler testte bağımsız hesaplanır (panel konumu, ölçek, envanter içeriği), EE'nin koduyla değil.
+
+| Senaryo | Denetim |
+|---|---|
+| anahtar | istemci açılınca anahtar var, değer `Supplier`, `version` = 1 |
+| her kare | 10 kare boyunca `frame` her karede artıyor; eşya verilince **bir sonraki karede** yeni yuva görünüyor, alınınca kayboluyor |
+| boş envanter | `inventory` öğesi yok; ekipman sütunları + boş yuva sayacı `panel` olarak var; efekt/ok yok |
+| dağınık eşyalar | yuva 9 (sol üst), 22 (orta), 35 (sağ alt, 64 adet), 30: tam olarak 4 `slot`, koordinatlar birebir |
+| panel kapalı | J ile envanter kapalı (eşyalar duruyor) → `inventory` öğesi yok; bütün paneller kapalı → `areas` boş |
+| taşınmış/büyütülmüş | ayarla köşeye taşınmış + ölçek %150 ve %50; bir kez de yerleşim düzenleyicide **gerçek sürüklemeyle** (1.21.4+ fare, eski düzenekte ekran fare yöntemleri) → yeni yerden doğru kutular |
+| efekt / yay | efekt verilince `effects`, elde yay varken `arrows` görünür; kaldırılınca kaybolur |
+| arka plan | koyuluk %50 → her panel için `background` (karar soru 2'ye bağlı) |
+| düzenleyici açık | yer tutucular ve kapalı paneller bildirilmez |
+| **gerçekten çizildi mi** (piksel) | panel açık/kapalı iki görüntü (`LeakDiff`): her farklı piksel bildirilen bir kutunun içinde **ve** her kutuda en az bir farklı piksel var (fazla/eksik bildirim yok); ölçek 1, 1.5, 0.5 |
+| **eski okuyucu sözleşmesi** | EB 0.2.0'ın `ForeignPanels` + `InventoryArea` mantığı testte birebir kopya (değiştirilmez yorumuyla); okuma hatasız, `INVENTORY` tam panel; eski kutu yeni `slot` kutularının birleşimini kapsıyor |
+
+**Birlikte (karışım 2):** yeni `./test.sh gametest-birlikte [düğüm]` — o sürümün **EB 0.2.0** jar'ı
+`../EkrandaBuyuler/dist/`'ten (göreli varsayılan; `EKRANDA_BUYULER_JAR` / `EKRANDA_BUYULER_DIR` ile değiştirilebilir)
+git'e girmeyen `yan-modlar/` klasörüne kopyalanır, yalnızca bu kipte `modLocalRuntime` olarak eklenir. Denetim: EB
+yüklendi, günlükte "Panel bilgisi okunamadı" yok, EB'nin `InventoryModPanels` okuyucusu (yansıtmayla, testten)
+hatasız ve beklenen kutuyu veriyor; 1 ekran görüntüsü. Eşleme (EE düğümü → EB jar'ı):
+1.21 → `mc1.21-1.21.1`; 1.21.2 → `mc1.21.2-1.21.4`; 1.21.4 → `mc1.21.2-1.21.4` (en yüksek 1.21.5'te `mc1.21.5`);
+1.21.6, 1.21.9, 1.21.11, 26.1, 26.2, 26.3, 26.4 → aynı adlı grup. `stonecutter.properties.toml`'a `test.eb_title`
+(+ gerekirse `test.max_eb_title`).
+
+**Görünüş değişmedi:** `v0.2.0` etiketinden her düğümde bir kez mevcut ekran görüntüleri üretilir
+(`build/ekran-goruntuleri-v0.2.0/`, git'e girmez), v0.3 görüntüleriyle piksel piksel karşılaştırılır
+(`scripts/` altında küçük betik). Zamana bağlı kareler (parıltı, yanıp sönme, efekt süresi) ayrı listelenir.
+Ayrıca mevcut `HudLeakTest`, `PanelScreenshotTest`, `SettingsScreenTest` ve eski eşleri değişmeden geçmeli.
+
+**Test penceresi öne gelmesin** (EB v0.2 çözümü uyarlanır, yalnız gametest kaynak kümesinde):
+- 1.21 → 26.2 (GLFW): ön başlatmada `GLFW_COCOA_MENUBAR` kapalı + küçük test mixin'i ile `GLFW_FOCUS_ON_SHOW` kapalı.
+- 26.3, 26.4 (SDL): `SDL_HINT_MAC_BACKGROUND_APP = 1`, `SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN = 0` ön başlatmada.
+- `test.sh` oyun testi sürerken her saniye `lsappinfo front` (izin gerektirmez); test penceresi bir kez öne gelirse
+  özette "pencere öne geldi". Eski düzenek (1.21–1.21.3) aynı test modunu yüklediği için orada da geçerli.
+
+**Tam tur:** yeni `./test.sh tum-surumler` — 10 düğümde `check` + `gametest` + `gametest-max` + `gametest-birlikte`
+(+ max'ta birlikte), sonunda Türkçe özet tablosu (düğüm × test, pencere odağı). Tahmini süre 2–3 saat; geliştirirken
+yalnızca üzerinde çalışılan düğüm, tam tur sonda.
+
+### 9.5 Aşamalar (her aşama `./test.sh` + o düğümün oyun testleri geçince commit + `v0.3` dalına push)
+
+0. ✅ Dal `v0.3` (main'den), bu plan.
+1. `core/DrawnAreas` + JUnit.
+2. `hud/` toplama + `fabric/` `ObjectShare.put` (26.2'de). Sözleşme/oyun testleri, pencere odağı, `gametest-birlikte`,
+   v0.2.0 görüntü karşılaştırması, `tum-surumler`.
+3. **Durma noktası (öneri):** 26.2 sonuçları + görüntüler gösterilir.
+4. Kalan düğümler yeniden eskiye: 26.4 → 26.3 → 26.1 → 1.21.11 → 1.21.9 → 1.21.6 → 1.21.4 → 1.21.2 → 1.21
+   (her birinde `gametest`, `gametest-max`, birlikte). Kod koşulsuz olduğu için düğüm başına yalnızca test farkları beklenir.
+5. Bitiş: `./test.sh tum-surumler` temiz; `mod.version = 0.3.0`; `./build.sh all` (10 jar + `SHA256SUMS.txt`);
+   CHANGELOG 0.3.0; README (TR+EN) "Diğer mod geliştiricileri için" kısa bölüm + `docs/objectshare.md` (TR+EN, 9.2'deki
+   biçim ve okuma örneği); kısa `KONTROL-v0.3.md` (görünüş aynı mı + EB 0.2.0 ile birlikte).
+6. **Onayla:** `main`'e birleştirme, `v0.3.0` etiketi ve GitHub release. Ardından EB v0.3 (ayrı iş, ayrı onay; EB
+   `PLAN.md` §11.6'daki `hud_rects_v1` adı o işte `drawn/v1` olarak güncellenir).
+
+**İndirme:** beklenmiyor. 10 Minecraft sürümü + en yüksek sürümler, Fabric API'ler ve JDK 21 v0.2'den önbellekte;
+EB 0.2.0 jar'ları yerelde. Gradle yine de bir şey indirmeye kalkarsa durulur ve sorulur.
+
+### 9.6 Riskler
+
+1. **18×18 yuva kutusu** bazı sürümlerde gerçek çizimi tam kapsamayabilir (adet yazısı, büyük eşya modeli). Piksel
+   testi bunu yakalar; kutu gerekirse büyütülür (biçim aynı kalır).
+2. **Kesirli ölçek** (%50, %150, %75): öğe çizimi ölçekli dönüşümle yapıldığı için yarım piksel kenarlar; floor/ceil
+   kutuyu dışa yuvarlar, piksel testi üç ölçekte koşar.
+3. **Eski EB yansıtması** `HudRenderer`'a yapılacak değişiklikte istemeden kırılabilir (alan adı, kayıt bileşeni,
+   anlam). Sözleşme testi + gerçek EB 0.2.0 jar'ıyla birlikte testi her düğümde.
+4. **Görüntü karşılaştırmasında oynaklık:** zamana bağlı kareler v0.2.0 ile aynı çıkmayabilir; bunlar ayrı raporlanır,
+   kalan karelerde 0 fark beklenir.
+5. **Bayat görüntü:** HUD hiç çizilmezse son görüntü kalır (`frame` ile anlaşılır, 9.2).
+6. **Karışım 1 ve 3** gerçek haliyle ancak EB v0.3'te denenebilir; EE tarafında yalnız JDK türleriyle okuyan sahte
+   okuyucu bunun yerini tutar.
+7. **Pencere odağı** çözümü EE'nin eski düzeneğinde (1.21–1.21.3) EB'deki kadar denenmedi; tutmazsa yalnızca özette uyarı.
+8. **Başarım:** her karede ≤ ~35 küçük `Map`; ölçülebilir etki beklenmez (gerekirse envanter değişmedikçe aynı liste).
+
+### 9.7 Sorular (arşiv; cevaplar §9.8)
+
+1. **Değer biçimi:** bir kez konan `Supplier<Map<String,Object>>` (öneri; `whenAvailable` tek sefer çalıştığı için
+   okuyucu bir kez alıp her karede çağırır). Alternatif: her karede `put` ile düz `Map` (okuyucu her karede `get`).
+2. **Arka plan koyuluğu > 0** iken arka plan dikdörtgeni `background` parçası olarak bildirilsin mi?
+   (Öneri: evet; gerçekten çiziliyor. Sonucu: arka plan açıkken envanter paneli tümüyle engel olur.)
+3. **Envanter dışı paneller** bütün panel kutusu olarak mı (öneri), satır satır mı?
+4. **Belge:** README'de kısa bölüm + `docs/objectshare.md` (TR+EN) olsun mu? (Öneri: evet; depo herkese açık,
+   başka modlar da okuyabilir.)
+5. **v0.2.0 ile piksel karşılaştırması** 10 düğümün hepsinde mi? (Öneri: evet; turu ~1 saat uzatır.)
+6. **EB 0.2.0 jar'ları** `../EkrandaBuyuler/dist/`'ten okunup EE'nin git'e girmeyen `yan-modlar/` klasörüne
+   kopyalansın mı? (Öneri: evet; EB klasörüne yazılmaz.)
+7. **Durma noktası:** 26.2 bitince sonuçları gösterip onayından sonra kalan 9 düğüme durmadan devam (öneri) mi?
+
+
+### 9.8 Kararlar (2026-12-12, kullanıcı onayı)
+
+1. Değer: bir kez konan `Supplier<Map<String,Object>>`.
+2. Arka plan koyuluğu > 0 iken `background` parçası bildirilir.
+3. Envanter dışındaki paneller tek panel kutusu.
+4. README'de kısa bölüm (TR+EN) + `docs/objectshare.md` (TR+EN); mutlak yol ve kişisel bilgi yok.
+5. v0.2.0 piksel karşılaştırması 10 düğümün hepsinde, ama **yalnızca** 26.2 durma noktasında ve sondaki tam turda
+   (geliştirme sırasında her seferinde değil).
+6. EB 0.2.0 jar'ları `../EkrandaBuyuler/dist/`'ten **yalnızca okunarak** kopyalanır; EB klasörüne hiçbir şey
+   yazılmaz. `yan-modlar/` `.gitignore`'da; `test.sh`'in depo denetimi bu klasörden git'e hiçbir dosya girmediğini
+   de denetler.
+7. 26.2 bitince durulur (sonuçlar + ekran görüntüleri); onaydan sonra kalan 9 düğüme durmadan devam.
+- Okuyucu kuralları §9.2'ye eklendi. Her aşamada test geçince commit + `v0.3` dalına push; `main`'e birleştirme,
+  etiket ve release onayla.
+
+---
+
 ## Kaynaklar
 
 - Mojang sürüm listesi ve her sürümün `javaVersion` alanı: https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
@@ -407,3 +623,5 @@ Her adım `./test.sh` geçince commit + push edilir (onay gerekmez). Release ve 
 - Stonecutter: https://stonecutter.kikugie.dev/ , https://stonecutter.kikugie.dev/wiki/v2/guides/tips/loom-back-compat ,
   https://github.com/stonecutter-versioning/stonecutter-template-fabric
 - Temurin: https://api.adoptium.net/
+- ObjectShare: Fabric Loader 0.20.1 kaynak jar'ı (`net/fabricmc/loader/api/ObjectShare.java`,
+  `net/fabricmc/loader/impl/ObjectShareImpl.java`; Gradle önbelleğinden okundu, 2026-12-12)
